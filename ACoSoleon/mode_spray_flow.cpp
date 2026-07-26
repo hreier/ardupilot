@@ -1,118 +1,13 @@
 #include "Soleon.h"
 
-/* // table of user settable parameters
-const AP_Param::GroupInfo ModeCtrlSprayFlow::var_info[] = {
-
-    // @Param: SO_CTRL_P
-    // @DisplayName: Pump controller P gain
-    // @Description: Pump controller P gain. Corrects in proportion to the difference between the desired rate vs actual rate
-    // @Range: 0.01 0.5
-    // @Increment: 0.005
-    // @User: Standard
-   // AP_GROUPINFO("SO_CTRL_P", 0, UserParameters, _mp_cmd_act, 10.0f),
-
-  //  AP_GROUPINFO("SO_CTRL_P", 0, ModeCtrlSprayFlow, _mp_cmd_act, 0),
-
-    // @Param: SO_CTRL_I
-    // @DisplayName: Pump controller I gain
-    // @Description: Pump controller I gain.  Corrects long-term difference in desired rate vs actual rate
-    // @Range: 0.01 2.0
-    // @Increment: 0.01
-    // @User: Standard
-
-    // @Param: SO_CTRL_IMAX
-    // @DisplayName: Pump controller I gain maximum
-    // @Description: Pump controller I gain maximum.  Constrains the maximum that the I term will output
-    // @Range: 0 1
-    // @Increment: 0.01
-    // @User: Standard
-
-    // @Param: SO_CTRL_D
-    // @DisplayName: Pump controller D gain
-    // @Description: Pump controller D gain.  Compensates for short-term change in desired rate vs actual rate
-    // @Range: 0.0 0.05
-    // @Increment: 0.001
-    // @User: Standard
-
-    // @Param: SO_CTRL_FF
-    // @DisplayName: Pump controller feed forward
-    // @Description: Pump controller feed forward
-    // @Range: 0 0.5
-    // @Increment: 0.001
-    // @User: Standard
-
-    // @Param: SO_CTRL_FLTT
-    // @DisplayName: Pump controller target frequency in Hz
-    // @Description: Pump controller target frequency in Hz
-    // @Range: 5 100
-    // @Increment: 1
-    // @Units: Hz
-    // @User: Standard
-
-    // @Param: SO_CTRL_FLTE
-    // @DisplayName: Pump controller error frequency in Hz
-    // @Description: Pump controller error frequency in Hz
-    // @Range: 0 100
-    // @Increment: 1
-    // @Units: Hz
-    // @User: Standard
-
-    // @Param: SO_CTRL_FLTD
-    // @DisplayName: Pump controller derivative frequency in Hz
-    // @Description: Pump controller derivative frequency in Hz
-    // @Range: 5 100
-    // @Increment: 1
-    // @Units: Hz
-    // @User: Standard
-
-    // @Param: SO_CTRL_SMAX
-    // @DisplayName: Roll slew rate limit
-    // @Description: Sets an upper limit on the slew rate produced by the combined P and D gains. If the amplitude of the control action produced by the rate feedback exceeds this value, then the D+P gain is reduced to respect the limit. This limits the amplitude of high frequency oscillations caused by an excessive gain. The limit should be set to no more than 25% of the actuators maximum slew rate to allow for load effects. Note: The gain will not be reduced to less than 10% of the nominal value. A value of zero will disable this feature.
-    // @Range: 0 200
-    // @Increment: 0.5
-    // @User: Advanced
-
-    // @Param: SO_CTRL_PDMX
-    // @DisplayName: Pump controller PD sum maximum
-    // @Description: Pump controller PD sum maximum.  The maximum/minimum value that the sum of the P and D term can output
-    // @Range: 0 1
-    // @Increment: 0.01
-    // @User: Advanced
-
-    // @Param: SO_CTRL_D_FF
-    // @DisplayName: Derivative FeedForward Gain
-    // @Description: FF D Gain which produces an output that is proportional to the rate of change of the target
-    // @Range: 0 0.02
-    // @Increment: 0.0001
-    // @User: Advanced
-
-    // @Param: SO_CTRL_NTF
-    // @DisplayName: Target notch filter index
-    // @Description: Target notch filter index
-    // @Range: 1 8
-    // @User: Advanced
-
-    // @Param: SO_CTRL_NEF
-    // @DisplayName: Error notch filter index
-    // @Description: Error notch filter index
-    // @Range: 1 8
-    // @User: Advanced
-
-    AP_SUBGROUPINFO(_pid_press_right, "SO_CTRL_", 0, ModeCtrlSprayFlow, AC_PID),
-  //  AP_SUBGROUPINFO(_pid_press_left, "SO_CTRL__", 0, ModeCtrlSprayFlow, AC_PID),
-  //  AP_SUBGROUPINFO(_pid_press_right, "SO_", 1, ModeCtrlSprayFlow, AC_PID),
-//AP_SUBGROUPINFO(user_parameters, "SO", 28, ParametersG2, UserParameters),
-    AP_GROUPEND
-};
- */
 
 ModeCtrlSprayFlow::ModeCtrlSprayFlow(void):
-    _pid_press_right(SO_FLOW_RATE_RP_P, SO_FLOW_RATE_RP_I, SO_FLOW_RATE_RP_D, SO_FLOW_RATE_RP_FF, SO_FLOW_RATE_RP_IMAX, SO_FLOW_RATE_RP_FILT_T_HZ, SO_FLOW_RATE_RP_FILT_E_HZ, SO_FLOW_RATE_RP_FILT_D_HZ),
-    _pid_press_left(SO_FLOW_RATE_RP_P, SO_FLOW_RATE_RP_I, SO_FLOW_RATE_RP_D, SO_FLOW_RATE_RP_FF, SO_FLOW_RATE_RP_IMAX, SO_FLOW_RATE_RP_FILT_T_HZ, SO_FLOW_RATE_RP_FILT_E_HZ, SO_FLOW_RATE_RP_FILT_D_HZ)
+    _pid_flow_right(SO_FLOW_RATE_RP_P, SO_FLOW_RATE_RP_I, SO_FLOW_RATE_RP_D, SO_FLOW_RATE_RP_FF, SO_FLOW_RATE_RP_IMAX, SO_FLOW_RATE_RP_FILT_T_HZ, SO_FLOW_RATE_RP_FILT_E_HZ, SO_FLOW_RATE_RP_FILT_D_HZ),
+    _pid_flow_left(SO_FLOW_RATE_RP_P, SO_FLOW_RATE_RP_I, SO_FLOW_RATE_RP_D, SO_FLOW_RATE_RP_FF, SO_FLOW_RATE_RP_IMAX, SO_FLOW_RATE_RP_FILT_T_HZ, SO_FLOW_RATE_RP_FILT_E_HZ, SO_FLOW_RATE_RP_FILT_D_HZ)
 {
     updateFromParameters();
-    configurePid(&_pid_press_right);
-    configurePid(&_pid_press_left);
+    configurePid(&_pid_flow_right);
+    configurePid(&_pid_flow_left);
 }
 
 
@@ -125,13 +20,23 @@ bool ModeCtrlSprayFlow::init()
     offset_trim_proz = 0;
     _mode_booting = true;
     _time_stamp  = AP_HAL::millis();
+
+    //---- set servo range to work with pid controllers ----
+    SRV_Channels::set_range(SRV_Channel::k_sprayer_pump_r, SRV_RANGE);
+    SRV_Channels::set_range(SRV_Channel::k_sprayer_pump_l, SRV_RANGE);
+    out_r = 0;
+    out_l = 0;
+
     return true;
 }
 
 //#define start_delay 0
-// Controller disabled - runs the disabled controller mode
+// Flow Controller 
 void ModeCtrlSprayFlow::run()
 {
+    bool is_saturated;
+    int16_t ppm_r, ppm_l;
+
     // exit immediately if the pump function has not been set-up for any servo
     if (!SRV_Channels::function_assigned(SRV_Channel::k_sprayer_pump_r)) {
         return;
@@ -143,20 +48,46 @@ void ModeCtrlSprayFlow::run()
         return;
     }
 
-    _ppm_pump = g.so_servo_out_spraying.get();
-    _mp_cmd_act = _mp_cmd; //--- first get the active command from missionplan (_mp_cmd)  
+    _mp_cmd_act = _mp_cmd;                          //-- get the active command from missionplan (_mp_cmd)  
+    overrideBySwitch(_mp_cmd_act, _mp_status);      //-- remote controller switch can force to run/stop the pump 
+    updateSprayerValveRelays(_mp_cmd_act);          //-- update the Relay 
 
-    //_mp_sprayrate = g2.so_press.get_measure(0);  //-- this will somehow be used for regulated modes
+    float desiredFlow = _target_flow/2;     //-- half of the flow for left and right site [ml/min];
+    
+    //--- process the flow controllers: right pump ---
+    if ((_mp_cmd_act & MASK_CMD_PUMP_RIGHT) == 0)  
+    { //-- stop the controller; anti windUp
+        _pid_flow_right.reset_I();
+        ppm_r = 0;
+        out_r = 0.0f;
+    }
+    else
+    {
+        is_saturated = (out_r <= 0.0f || out_r >= SRV_RANGE);     //- Anti-Windup
 
-    manage_offset_trim(true);    //- update the offset trim value from remote controller (-5.0...0...+5.0%; 0,5% steps) 
+        out_r = _pid_flow_right.update_all(desiredFlow, SO::flow_sens()->getFlowRight() , dt, is_saturated);
+        ppm_r = (int16_t) constrain_float(out_r, 0.0f, SRV_RANGE);
+    }
 
-    //_ppm_pump = modulate_value_trim(_ppm_pump, 1000);  //-- Manage the trimming; may be needs to be validated if between the limits???
+    //--- process the flow controllers: left pump ---
+    if ((_mp_cmd_act & MASK_CMD_PUMP_LEFT) == 0)  
+    { //-- stop the controller; anti windUp
+        _pid_flow_left.reset_I();
+        ppm_l = 0;
+        out_l = 0.0f;
+    }
+    else
+    {
+        is_saturated = (out_l <= 0.0f || out_l >= SRV_RANGE);     //- Anti-Windup
 
-    overrideBySwitch(_mp_cmd_act, _mp_status);       //- remote controller switch can force to run/stop the pump 
+        out_l = _pid_flow_left.update_all(desiredFlow, SO::flow_sens()->getFlowLeft() , dt, is_saturated);
+        ppm_l = (int16_t) constrain_float(out_l, 0.0f, SRV_RANGE);
+    }
 
-    // ---- update valve relays and ppm values ----
-    updateSprayerValveRelays(_mp_cmd_act);
-    updateSprayerPumpPPMs(_mp_cmd_act, _ppm_pump, _ppm_pump, g.so_servo_out_nospraying.get());
+    //-- update the Pump PPM signals
+    SRV_Channels::set_output_scaled(SRV_Channel::k_sprayer_pump_r, ppm_r);
+    SRV_Channels::set_output_scaled(SRV_Channel::k_sprayer_pump_l, ppm_l);
+
 
     //--- update status informations
     updateSprayerStatus(_mp_cmd_act, _mp_status);
@@ -165,9 +96,8 @@ void ModeCtrlSprayFlow::run()
     _fill_level = g2.so_scale.get_measure(0); 
 
 
-    if (is_spraying()) _mp_sprayrate = g.so_sprayrate_est.get();
+    if (is_spraying()) _mp_sprayrate = _target_flow/1000; 
     else               _mp_sprayrate = 0;
-
 }
 
 
@@ -183,8 +113,7 @@ void ModeCtrlSprayFlow::updateCopterHudData(float air_speed)
 
 bool ModeCtrlSprayFlow::is_spraying()
 {
-    //return should_be_spraying;
-    return (_ppm_pump > g.so_servo_out_nospraying.get());
+    return ((_ppm_pump_l > 0) || ((_ppm_pump_r > 0)));
 }
 
 void ModeCtrlSprayFlow::configurePid(AC_PID *ptPid)

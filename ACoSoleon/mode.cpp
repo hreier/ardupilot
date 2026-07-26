@@ -113,8 +113,8 @@ void Mode::updateMpConfiguration(float mp_liter_ha, float mp_line_dist, float mp
 // MavLink module calls this after receive 
 void Mode::updateCalcFlow(float copter_speed)
 {
-    //--- _actual_flow (copter_speed, mp_liter_ha, mp_line_dist)
-    _actual_flow = copter_speed * _mp_flow_fact;
+    //--- _target_flow (copter_speed, mp_liter_ha, mp_line_dist)
+    _target_flow = copter_speed * _mp_flow_fact;
 }
 
 
@@ -370,6 +370,9 @@ bool Soleon::set_mode(Mode::Number mode, ModeReason reason)
         break;
       case Mode::Number::CTRL_SPRAY_PPM:
         fred = &ctrl_spray_ppm;
+        break;
+      case Mode::Number::CTRL_SPRAY_FLOW:
+        fred = &ctrl_spray_flow;
         break;
       case Mode::Number::CTRL_TEST:
         fred = &ctrl_test;

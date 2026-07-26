@@ -78,9 +78,9 @@ public:
 
 //private:
     //---- Soleon Spraycontrollers (mostly from missionplan) ----
-    float    _mp_liter_ha, _mp_line_dist, _mp_planned_spd, _mp_dist_waypoint, _mp_sprayrate, _ppm_pump;
+    float    _mp_liter_ha, _mp_line_dist, _mp_planned_spd, _mp_dist_waypoint, _mp_sprayrate/*, _ppm_pump*/;
     float _mp_flow_fact;
-    float _actual_flow; //-- depends on _mp_liter_ha, _mp_line_dist and copter-speed
+    float _target_flow; //-- [ml/min] depends on _mp_liter_ha, _mp_line_dist and copter-speed
     uint8_t _mp_cmd; 
     float _delta_fill;
     bool _mode_booting;
@@ -169,7 +169,7 @@ protected:
 
     bool should_be_spraying;
     uint8_t _mp_cmd_act;      //-- used for class internal processing 
-
+    float _ppm_pump;
 };
 
 
@@ -193,6 +193,7 @@ protected:
     const char *name4() const override { return "TEST"; }
 
     uint8_t _mp_cmd_act;
+    float _ppm_pump;
 
 private:
 

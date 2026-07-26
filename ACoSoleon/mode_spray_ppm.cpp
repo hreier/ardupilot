@@ -55,8 +55,7 @@ void ModeCtrlSprayPPM::run()
     }
     else
     { //-- use the measured value for sprayrate
-        //_mp_sprayrate = g2.so_press.get_measure(0);  //-- from pressure measurement
-        _mp_sprayrate = soleon.flow_sens.get_measure()/1000;  //- l/min
+        _mp_sprayrate = soleon.flow_sens.getFlow()/1000;  //- l/min
     }
 
 }

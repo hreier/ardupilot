@@ -56,7 +56,10 @@ public:
     void update(void);
     
     // returns the SoFlowSens measured flow value [ml/min]
-    float get_measure() {return state.flow;};
+    SoFlowSens_State get_measure() {return state;};
+    float getFlow() {return state.flow;};
+    float getFlowRight() {return state.flow_right;};
+    float getFlowLeft() {return state.flow_left;};
 
     // returns the SoFlowSens status
     SoFlowSens::SoFlowSens_State get_status();

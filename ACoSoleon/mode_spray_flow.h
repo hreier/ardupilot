@@ -1,6 +1,7 @@
 #pragma once
 #include "Soleon.h"
 #include "UserParameters.h"
+#include "mode.h"
 
 class Parameters;
 class ParametersG2;
@@ -40,7 +41,9 @@ protected:
     void configurePid(AC_PID *ptPid);
     void updateFromParameters(void);
 
-    AC_PID   _pid_press_right {
+    float out_r, out_l;
+
+    AC_PID   _pid_flow_right {
         AC_PID::Defaults{
             .p         = SO_FLOW_RATE_RP_P,
             .i         = SO_FLOW_RATE_RP_I,
@@ -54,7 +57,7 @@ protected:
             .srtau     = 1.0
         }
     };
-    AC_PID   _pid_press_left{
+    AC_PID   _pid_flow_left{
         AC_PID::Defaults{
             .p         = SO_FLOW_RATE_RP_P,
             .i         = SO_FLOW_RATE_RP_I,
@@ -79,9 +82,13 @@ protected:
     float ctrl_filt_t;
 
     float ctrl_min_flow;
+    float _ppm_pump_l;
+    float _ppm_pump_r;
 
     copter_hud_t copter_hud;
 
+    const float SRV_RANGE = 1000.0f;
+    const float dt = 10;      //-- 10msec (100Hz)
 };
 
 
