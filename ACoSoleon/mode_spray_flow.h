@@ -40,6 +40,8 @@ protected:
 
     void configurePid(AC_PID *ptPid);
     void updateFromParameters(void);
+    void logFlowCtrl(float desiredFlow, int16_t ppm_r, int16_t ppm_l);
+
 
     float out_r, out_l;
 

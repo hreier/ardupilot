@@ -70,6 +70,7 @@ public:
     //---- Used by mav-link to interface with sprayer ---
     void updateMpConfiguration(float mp_liter_ha, float mp_line_dist, float mp_planned_spd);
     void updateCalcFlow(float copter_speed);  //- Mavlink calls this when speedsignal comes from Copter
+    void set_log_bit_mask(uint32_t log_bit_mask) {_log_bit_mask = log_bit_mask;};
     
 
     // return a string for this flightmode
@@ -84,6 +85,7 @@ public:
     uint8_t _mp_cmd; 
     float _delta_fill;
     bool _mode_booting;
+    uint32_t _log_bit_mask = -1;
 
     //---- Soleon Spraycontroller (measured; calculated)
     float        _fill_level;

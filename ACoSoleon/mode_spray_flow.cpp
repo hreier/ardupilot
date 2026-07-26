@@ -36,6 +36,7 @@ void ModeCtrlSprayFlow::run()
 {
     bool is_saturated;
     int16_t ppm_r, ppm_l;
+    float desiredFlow;
 
     // exit immediately if the pump function has not been set-up for any servo
     if (!SRV_Channels::function_assigned(SRV_Channel::k_sprayer_pump_r)) {
@@ -52,8 +53,10 @@ void ModeCtrlSprayFlow::run()
     overrideBySwitch(_mp_cmd_act, _mp_status);      //-- remote controller switch can force to run/stop the pump 
     updateSprayerValveRelays(_mp_cmd_act);          //-- update the Relay 
 
-    float desiredFlow = _target_flow/2;     //-- half of the flow for left and right site [ml/min];
-    
+    // --- desiredflow is half of the currently requested flow; limited to parameter SO_SPRAYRATE_MIN value
+    if (_target_flow < ctrl_min_flow)  desiredFlow = ctrl_min_flow/2.0f;
+    else                               desiredFlow = _target_flow/2.0f;                                
+
     //--- process the flow controllers: right pump ---
     if ((_mp_cmd_act & MASK_CMD_PUMP_RIGHT) == 0)  
     { //-- stop the controller; anti windUp
@@ -98,8 +101,25 @@ void ModeCtrlSprayFlow::run()
 
     if (is_spraying()) _mp_sprayrate = _target_flow/1000; 
     else               _mp_sprayrate = 0;
+
+    if (AP::logger().should_log(_log_bit_mask)) logFlowCtrl(desiredFlow, ppm_r, ppm_l);
 }
 
+
+void ModeCtrlSprayFlow::logFlowCtrl(float desiredFlow, int16_t ppm_r, int16_t ppm_l)
+{
+    AP::logger().Write("_MOD", "TimeUS,desFlow,flow_r,out_r,ppm_r,flow_l,out_l,ppm_l", "Qfffhffh",
+        AP_HAL::micros64(),
+        (double)desiredFlow,
+        (double)SO::flow_sens()->getFlowRight(),
+        (double)out_r,
+        ppm_r,
+        (double)SO::flow_sens()->getFlowLeft(),
+        (double)out_l,
+        ppm_l
+        );
+
+}
 
 void ModeCtrlSprayFlow::updateCopterHudData(float air_speed)
 {

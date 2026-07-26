@@ -119,6 +119,7 @@ enum LoggingParameters {
 #define MASK_SO_LOG_PRESS               (1<<5)
 #define MASK_SO_LOG_FLOW                (1<<6)
 #define MASK_SO_LOG_HUD                 (1<<7)   //-- log HUD messages from Copter (airspeed)
+#define MASK_SO_LOG_MODE                (1<<8)   //-- log Mode: currently only active for mode=2 (flow controller)
 #define MASK_SO_LOG_ANY                  0xFFFF
 
 
