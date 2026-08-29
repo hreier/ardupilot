@@ -40,7 +40,7 @@ protected:
 
     void configurePid(AC_PID *ptPid);
     void updateFromParameters(void);
-    void logFlowCtrl(float desiredFlow, int16_t ppm_r, int16_t ppm_l);
+    void logFlowCtrl(float desiredFlow, float ppm_r, float ppm_l);
 
 
     float out_r, out_l;
@@ -90,7 +90,7 @@ protected:
     copter_hud_t copter_hud;
 
     const float SRV_RANGE = 1000.0f;
-    const float dt = 10;      //-- 10msec (100Hz)
+    const float dt = 0.010;      //-- 10msec (100Hz)
 };
 
 

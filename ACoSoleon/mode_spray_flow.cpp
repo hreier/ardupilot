@@ -5,7 +5,6 @@ ModeCtrlSprayFlow::ModeCtrlSprayFlow(void):
     _pid_flow_right(SO_FLOW_RATE_RP_P, SO_FLOW_RATE_RP_I, SO_FLOW_RATE_RP_D, SO_FLOW_RATE_RP_FF, SO_FLOW_RATE_RP_IMAX, SO_FLOW_RATE_RP_FILT_T_HZ, SO_FLOW_RATE_RP_FILT_E_HZ, SO_FLOW_RATE_RP_FILT_D_HZ),
     _pid_flow_left(SO_FLOW_RATE_RP_P, SO_FLOW_RATE_RP_I, SO_FLOW_RATE_RP_D, SO_FLOW_RATE_RP_FF, SO_FLOW_RATE_RP_IMAX, SO_FLOW_RATE_RP_FILT_T_HZ, SO_FLOW_RATE_RP_FILT_E_HZ, SO_FLOW_RATE_RP_FILT_D_HZ)
 {
-    updateFromParameters();
     configurePid(&_pid_flow_right);
     configurePid(&_pid_flow_left);
 }
@@ -21,6 +20,17 @@ bool ModeCtrlSprayFlow::init()
     _mode_booting = true;
     _time_stamp  = AP_HAL::millis();
 
+    //--- update PID-configuration from stored data (only on Reset) 
+    updateFromParameters();
+    configurePid(&_pid_flow_right);
+    configurePid(&_pid_flow_left);
+
+    //---- Reset controller ----
+    _pid_flow_right.reset_I();
+    _pid_flow_left.reset_I();
+    _pid_flow_right.reset_filter();
+    _pid_flow_left.reset_filter();
+
     //---- set servo range to work with pid controllers ----
     SRV_Channels::set_range(SRV_Channel::k_sprayer_pump_r, SRV_RANGE);
     SRV_Channels::set_range(SRV_Channel::k_sprayer_pump_l, SRV_RANGE);
@@ -35,7 +45,7 @@ bool ModeCtrlSprayFlow::init()
 void ModeCtrlSprayFlow::run()
 {
     bool is_saturated;
-    int16_t ppm_r, ppm_l;
+    float ppm_r, ppm_l;
     float desiredFlow;
 
     // exit immediately if the pump function has not been set-up for any servo
@@ -53,38 +63,42 @@ void ModeCtrlSprayFlow::run()
     overrideBySwitch(_mp_cmd_act, _mp_status);      //-- remote controller switch can force to run/stop the pump 
     updateSprayerValveRelays(_mp_cmd_act);          //-- update the Relay 
 
-    // --- desiredflow is half of the currently requested flow; limited to parameter SO_SPRAYRATE_MIN value
-    if (_target_flow < ctrl_min_flow)  desiredFlow = ctrl_min_flow/2.0f;
-    else                               desiredFlow = _target_flow/2.0f;                                
+    // --- desiredflow is half of the currently requested flow in ml/min; limited to parameter SO_SPRAYRATE_MIN value
+    if (_target_flow < ctrl_min_flow)  desiredFlow = ctrl_min_flow*500.0f;
+    else                               desiredFlow = _target_flow*500.0f;                                
 
     //--- process the flow controllers: right pump ---
     if ((_mp_cmd_act & MASK_CMD_PUMP_RIGHT) == 0)  
     { //-- stop the controller; anti windUp
         _pid_flow_right.reset_I();
+        _pid_flow_right.reset_filter();
         ppm_r = 0;
         out_r = 0.0f;
     }
     else
     {
-        is_saturated = (out_r <= 0.0f || out_r >= SRV_RANGE);     //- Anti-Windup
+        is_saturated = (out_r < 0.0f || out_r > SRV_RANGE);     //- Anti-Windup
 
         out_r = _pid_flow_right.update_all(desiredFlow, SO::flow_sens()->getFlowRight() , dt, is_saturated);
-        ppm_r = (int16_t) constrain_float(out_r, 0.0f, SRV_RANGE);
+        out_r += _pid_flow_right.get_ff();              //-- takes ff into consideration
+        ppm_r = constrain_float(out_r, 0.0f, SRV_RANGE);
     }
 
     //--- process the flow controllers: left pump ---
     if ((_mp_cmd_act & MASK_CMD_PUMP_LEFT) == 0)  
     { //-- stop the controller; anti windUp
         _pid_flow_left.reset_I();
+        _pid_flow_left.reset_filter();
         ppm_l = 0;
         out_l = 0.0f;
     }
     else
     {
-        is_saturated = (out_l <= 0.0f || out_l >= SRV_RANGE);     //- Anti-Windup
+        is_saturated = (out_l < 0.0f || out_l > SRV_RANGE);     //- Anti-Windup
 
         out_l = _pid_flow_left.update_all(desiredFlow, SO::flow_sens()->getFlowLeft() , dt, is_saturated);
-        ppm_l = (int16_t) constrain_float(out_l, 0.0f, SRV_RANGE);
+        out_l += _pid_flow_left.get_ff();
+        ppm_l = constrain_float(out_l, 0.0f, SRV_RANGE);
     }
 
     //-- update the Pump PPM signals
@@ -98,25 +112,25 @@ void ModeCtrlSprayFlow::run()
     //--- update the filllevel
     _fill_level = g2.so_scale.get_measure(0); 
 
-
-    if (is_spraying()) _mp_sprayrate = _target_flow/1000; 
+//-- todo: geat nette mehr
+    if (is_spraying()) _mp_sprayrate = _target_flow; 
     else               _mp_sprayrate = 0;
 
     if (AP::logger().should_log(_log_bit_mask)) logFlowCtrl(desiredFlow, ppm_r, ppm_l);
 }
 
 
-void ModeCtrlSprayFlow::logFlowCtrl(float desiredFlow, int16_t ppm_r, int16_t ppm_l)
+void ModeCtrlSprayFlow::logFlowCtrl(float desiredFlow, float ppm_r, float ppm_l)
 {
-    AP::logger().Write("_MOD", "TimeUS,desFlow,flow_r,out_r,ppm_r,flow_l,out_l,ppm_l", "Qfffhffh",
+    AP::logger().Write("_MOD", "TimeUS,desFlow,flow_r,out_r,ppm_r,flow_l,out_l,ppm_l", "Qfffffff",
         AP_HAL::micros64(),
         (double)desiredFlow,
         (double)SO::flow_sens()->getFlowRight(),
         (double)out_r,
-        ppm_r,
+        (double)ppm_r,
         (double)SO::flow_sens()->getFlowLeft(),
         (double)out_l,
-        ppm_l
+        (double)ppm_l
         );
 
 }
