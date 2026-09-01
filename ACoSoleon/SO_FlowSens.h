@@ -43,6 +43,8 @@ public:
         float flow;              // actual liquid flow [ml/min]
         float flow_right; 
         float flow_left; 
+        uint16_t flow_ignoredCnt__right;
+        uint16_t flow_ignoredCnt__left;
         uint32_t last_update_ms;       // system time of last successful update from sensor
     };
 

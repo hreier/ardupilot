@@ -37,15 +37,16 @@ bool ModeCtrlSprayFlow::init()
     out_r = 0;
     out_l = 0;
 
+    copter_hud.rx_time = _time_stamp;  //-- to initialize the HudMonitor not to fire too early request for VFR_HUD-messages
+    is_saturated_l = false;
+    is_saturated_r = false;
+
     return true;
 }
 
-//#define start_delay 0
 // Flow Controller 
 void ModeCtrlSprayFlow::run()
 {
-    bool is_saturated;
-    float ppm_r, ppm_l;
     float desiredFlow;
 
     // exit immediately if the pump function has not been set-up for any servo
@@ -72,16 +73,16 @@ void ModeCtrlSprayFlow::run()
     { //-- stop the controller; anti windUp
         _pid_flow_right.reset_I();
         _pid_flow_right.reset_filter();
-        ppm_r = 0;
+        _ppm_pump_r = 0;
+        is_saturated_r = false;
         out_r = 0.0f;
     }
     else
     {
-        is_saturated = (out_r < 0.0f || out_r > SRV_RANGE);     //- Anti-Windup
-
-        out_r = _pid_flow_right.update_all(desiredFlow, SO::flow_sens()->getFlowRight() , dt, is_saturated);
+        out_r = _pid_flow_right.update_all(desiredFlow, SO::flow_sens()->getFlowRight() , dt, is_saturated_r);
+        is_saturated_r = (out_r < 0.0f || out_r > SRV_RANGE);     //- Anti-Windup
         out_r += _pid_flow_right.get_ff();              //-- takes ff into consideration
-        ppm_r = constrain_float(out_r, 0.0f, SRV_RANGE);
+        _ppm_pump_r = constrain_float(out_r, 0.0f, SRV_RANGE);
     }
 
     //--- process the flow controllers: left pump ---
@@ -89,21 +90,21 @@ void ModeCtrlSprayFlow::run()
     { //-- stop the controller; anti windUp
         _pid_flow_left.reset_I();
         _pid_flow_left.reset_filter();
-        ppm_l = 0;
+        _ppm_pump_l = 0;
+        is_saturated_l = false;
         out_l = 0.0f;
     }
     else
     {
-        is_saturated = (out_l < 0.0f || out_l > SRV_RANGE);     //- Anti-Windup
-
-        out_l = _pid_flow_left.update_all(desiredFlow, SO::flow_sens()->getFlowLeft() , dt, is_saturated);
+        out_l = _pid_flow_left.update_all(desiredFlow, SO::flow_sens()->getFlowLeft() , dt, is_saturated_l);
+        is_saturated_l = (out_l < 0.0f || out_l > SRV_RANGE);     //- Anti-Windup
         out_l += _pid_flow_left.get_ff();
-        ppm_l = constrain_float(out_l, 0.0f, SRV_RANGE);
+        _ppm_pump_l = constrain_float(out_l, 0.0f, SRV_RANGE);
     }
 
     //-- update the Pump PPM signals
-    SRV_Channels::set_output_scaled(SRV_Channel::k_sprayer_pump_r, ppm_r);
-    SRV_Channels::set_output_scaled(SRV_Channel::k_sprayer_pump_l, ppm_l);
+    SRV_Channels::set_output_scaled(SRV_Channel::k_sprayer_pump_r, _ppm_pump_r);
+    SRV_Channels::set_output_scaled(SRV_Channel::k_sprayer_pump_l, _ppm_pump_l);
 
 
     //--- update status informations
@@ -112,25 +113,24 @@ void ModeCtrlSprayFlow::run()
     //--- update the filllevel
     _fill_level = g2.so_scale.get_measure(0); 
 
-//-- todo: geat nette mehr
     if (is_spraying()) _mp_sprayrate = _target_flow; 
     else               _mp_sprayrate = 0;
 
-    if (AP::logger().should_log(_log_bit_mask)) logFlowCtrl(desiredFlow, ppm_r, ppm_l);
+    if (AP::logger().should_log(_log_bit_mask)) logFlowCtrl(desiredFlow);
 }
 
 
-void ModeCtrlSprayFlow::logFlowCtrl(float desiredFlow, float ppm_r, float ppm_l)
+void ModeCtrlSprayFlow::logFlowCtrl(float desiredFlow)
 {
     AP::logger().Write("_MOD", "TimeUS,desFlow,flow_r,out_r,ppm_r,flow_l,out_l,ppm_l", "Qfffffff",
         AP_HAL::micros64(),
         (double)desiredFlow,
         (double)SO::flow_sens()->getFlowRight(),
         (double)out_r,
-        (double)ppm_r,
+        (double)_ppm_pump_r,
         (double)SO::flow_sens()->getFlowLeft(),
         (double)out_l,
-        (double)ppm_l
+        (double)_ppm_pump_l
         );
 
 }
@@ -175,4 +175,33 @@ void ModeCtrlSprayFlow::updateFromParameters(void)
 
     ctrl_min_flow = g2.user_parameters.get_ctrl_min_flow();;
 
+}
+
+/**
+ * @brief 
+ * Monitor if essential VFR_HUD update from ArduPilot is alive!
+ * Requests the VFR_HUD message from ArduPilot at a 10 Hz frequency if missing
+ * 
+ * This function shall be called in background - every 1Sec is enough;
+ */
+void ModeCtrlSprayFlow::HudMonitor(void)
+{
+    uint32_t now = AP_HAL::millis();
+
+    if (mode_number() != Number::CTRL_SPRAY_FLOW ) return;      //- only CTRL_SPRAY_FLOW mode needs the VFR_HUD data 
+    if ((now - copter_hud.rx_time) < 2000) return;              //- HUD update seems OK so far
+
+    copter_hud.rx_time = now;
+
+    //--- VFR_HUD message missing for 2Sec --> let ask Ardupilot to send it!
+    mavlink_msg_command_long_send(
+        MAVLINK_COMM_1,               // MAVLink channel 1 (corresponds to ArduPilot SERIAL1)
+        1,                            // target_system: ArduPilot system ID (default is 1)
+        1,                            // target_component: ArduPilot core component ID (default is 1)
+        MAV_CMD_SET_MESSAGE_INTERVAL, // Command ID 511 to change message stream rates
+        0,                            // confirmation: 0 for the first transmission attempt
+        MAVLINK_MSG_ID_VFR_HUD,       // param1: Target message ID (74 for VFR_HUD)
+        100000.0f,                    // param2: Interval in microseconds (100000 us = 100 ms = 10 Hz)
+        0.0f, 0.0f, 0.0f, 0.0f, 0.0f  // param3 - param7: Unused parameters, must be set to 0.0f
+    );
 }

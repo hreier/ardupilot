@@ -20,6 +20,8 @@
 
 extern const AP_HAL::HAL &hal;
 
+//- limit maximum flow measurement --//
+#define MAX_FLOW   10000.0f
 
 SoFlowSens::SoFlowSens()
 {
@@ -54,10 +56,14 @@ void SoFlowSens::update(void)
 
     soleon.rpm_sensor.get_rpm(RIGHT_SENS_ID, fl_r);
     soleon.rpm_sensor.get_rpm(LEFT_SENS_ID, fl_l);
-    if (fl_r > 0) state.flow_right = fl_r;
-    else          state.flow_right = 0;
-    if (fl_l > 0) state.flow_left = fl_l;
-    else          state.flow_left = 0;
+    if (fl_r <= 0)             state.flow_right = 0;
+    else if (fl_r < MAX_FLOW)  state.flow_right = fl_r;   //- let ignore measurement if bigger MAX_FLOW; assuming it's as glitch
+    else state.flow_ignoredCnt__right++;
+
+    if (fl_l <= 0)             state.flow_left = 0;
+    else if (fl_l < MAX_FLOW)  state.flow_left = fl_l;
+    else state.flow_ignoredCnt__left++;
+    
     flow = state.flow_right + state.flow_left;
     
     //--- accumulate the flow

@@ -4,8 +4,8 @@
   #########################################################################################################
   #  flow(liter_ha[l/ha], air_speed[m/sec], za[m]) = air_speed[m/sec]* liter_ha[l/ha] * za[m] * (3/500);  #
   #####################################################################---------------------------------###
-  #              flow_fact(liter_ha[l/ha] * za[m]) =                   liter_ha[l/ha] * za[m] * (3/500);  #
-  #           flow(air_speed[m/sec], flow_fact)    = air_speed[m/sec]* flow_fact                          #
+  #              flow_fact(liter_ha[l/ha] * za[m])     =               liter_ha[l/ha] * za[m] * (3/500);  #
+  #           flow(air_speed[m/sec], flow_fact)[l/min] = air_speed[m/sec]* flow_fact                      #
   #########################################################################################################
 */
 
@@ -81,7 +81,7 @@ public:
     //---- Soleon Spraycontrollers (mostly from missionplan) ----
     float    _mp_liter_ha, _mp_line_dist, _mp_planned_spd, _mp_dist_waypoint, _mp_sprayrate/*, _ppm_pump*/;
     float _mp_flow_fact;
-    float _target_flow; //-- [ml/min] depends on _mp_liter_ha, _mp_line_dist and copter-speed
+    float _target_flow; //-- [l/min] depends on _mp_liter_ha, _mp_line_dist and copter-speed
     uint8_t _mp_cmd; 
     float _delta_fill;
     bool _mode_booting;

@@ -113,7 +113,6 @@ void Mode::updateMpConfiguration(float mp_liter_ha, float mp_line_dist, float mp
 // MavLink module calls this after receive 
 void Mode::updateCalcFlow(float copter_speed)
 {
-    //--- _target_flow (copter_speed, mp_liter_ha, mp_line_dist)
     _target_flow = copter_speed * _mp_flow_fact;
 }
 

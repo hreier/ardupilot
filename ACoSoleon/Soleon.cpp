@@ -307,6 +307,8 @@ void Soleon::one_hz_loop()
     SRV_Channels::enable_aux_servos();
 
     AP_Notify::flags.flying = !ap.land_complete;
+
+    ctrl_spray_flow.HudMonitor();    //-- this monitor looks if HUD messages are arriving from Ardupilot (needed for ctrl_spray_flow to work properly)
 }
 
 void Soleon::init_simple_bearing()
@@ -326,34 +328,6 @@ void Soleon::init_simple_bearing()
     //}
 }
 
-// update_simple_mode - rotates pilot input if we are in simple mode
-void Soleon::update_simple_mode(void)
-{
-    /*float rollx, pitchx;
-
-    // exit immediately if no new radio frame or not in simple mode
-    if (simple_mode == SimpleMode::NONE || !ap.new_radio_frame) {
-        return;
-    }
-
-    // mark radio frame as consumed
-    ap.new_radio_frame = false;
-
-    if (simple_mode == SimpleMode::SIMPLE) {
-        // rotate roll, pitch input by -initial simple heading (i.e. north facing)
-        rollx = channel_roll->get_control_in()*simple_cos_yaw - channel_pitch->get_control_in()*simple_sin_yaw;
-        pitchx = channel_roll->get_control_in()*simple_sin_yaw + channel_pitch->get_control_in()*simple_cos_yaw;
-    }else{
-        // rotate roll, pitch input by -super simple heading (reverse of heading to home)
-        rollx = channel_roll->get_control_in()*super_simple_cos_yaw - channel_pitch->get_control_in()*super_simple_sin_yaw;
-        pitchx = channel_roll->get_control_in()*super_simple_sin_yaw + channel_pitch->get_control_in()*super_simple_cos_yaw;
-    }
-
-    // rotate roll, pitch input from north facing to vehicle's perspective
-    channel_roll->set_control_in(rollx*ahrs.cos_yaw() + pitchx*ahrs.sin_yaw());
-    channel_pitch->set_control_in(-rollx*ahrs.sin_yaw() + pitchx*ahrs.cos_yaw());
-    */
-}
 
 
 void Soleon::read_AHRS(void)

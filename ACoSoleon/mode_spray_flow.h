@@ -26,6 +26,7 @@ public:
     void run() override;
     bool is_spraying() override; 
     void updateCopterHudData(float air_speed);
+    void HudMonitor(void);
 
     // user settable parameters
     static const struct AP_Param::GroupInfo var_info[];
@@ -40,7 +41,7 @@ protected:
 
     void configurePid(AC_PID *ptPid);
     void updateFromParameters(void);
-    void logFlowCtrl(float desiredFlow, float ppm_r, float ppm_l);
+    void logFlowCtrl(float desiredFlow);
 
 
     float out_r, out_l;
@@ -86,6 +87,8 @@ protected:
     float ctrl_min_flow;
     float _ppm_pump_l;
     float _ppm_pump_r;
+    bool is_saturated_l;
+    bool is_saturated_r;
 
     copter_hud_t copter_hud;
 
