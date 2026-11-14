@@ -476,7 +476,9 @@ static const ap_message STREAM_EXTRA3_msgs[] = {
     MSG_TERRAIN,
 #endif
     MSG_BATTERY_STATUS,
+#if HAL_MOUNT_ENABLED
     MSG_GIMBAL_DEVICE_ATTITUDE_STATUS,
+#endif
     MSG_OPTICAL_FLOW,
     MSG_MAG_CAL_REPORT,
     MSG_MAG_CAL_PROGRESS,
@@ -486,7 +488,9 @@ static const ap_message STREAM_EXTRA3_msgs[] = {
     MSG_RPM,
 #endif
     MSG_ESC_TELEMETRY,
+#if HAL_GENERATOR_ENABLED
     MSG_GENERATOR_STATUS,
+#endif
 #if HAL_EFI_ENABLED
     MSG_EFI_STATUS,
 #endif

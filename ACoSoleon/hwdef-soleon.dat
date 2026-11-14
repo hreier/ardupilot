@@ -63,3 +63,7 @@ define AP_WINCH_ENABLED 0
 
 # TCAL (temperature calibration)
 define AP_TEMPCALIBRATION_ENABLED 0
+
+# IMU fast sampling (INS_FAST_SAMPLE) - not needed
+undef HAL_DEFAULT_INS_FAST_SAMPLE
+define HAL_DEFAULT_INS_FAST_SAMPLE 0
