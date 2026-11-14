@@ -413,7 +413,7 @@ const AP_Param::Info Soleon::var_info[] = {
     // @Param: SO_LOG_BITMASK
     // @DisplayName: Soleon Log bitmask
     // @Description: Bitmap of what on-board log types to enable. This value is made up of the sum of each of the log types you want to be saved. It is usually best just to enable all basiclog types by setting this to 65535. 
-    // @Bitmask: 0:Fast Pressure,1:Medium Pressure,2:GPS,3:System Performance,4:Control Tuning,5:Navigation Tuning,6:RC input,7:IMU,8:Mission Commands,9:Battery Monitor,10:RC output,11:Optical Flow,12:PID,13:Compass,15:Camera,17:Motors,18:Fast IMU,19:Raw IMU,20:Video Stabilization,21:Fast harmonic notch logging
+    // @Bitmask: 0:RC input,1:RC output,2:Mission Commands,3:System Performance,4:Scale (_WSE),5:Pressure (_PRR/_PRL),6:Flow (_FLS),7:Copter HUD (_HUD),8:Mode (_MOD),9:Copter GNSS (_GPS)
     // @User: Standard
     GSCALAR(so_log_bitmask,    "SO_LOG_BITMASK",  SO_DEFAULT_LOG_BITMASK),
 
