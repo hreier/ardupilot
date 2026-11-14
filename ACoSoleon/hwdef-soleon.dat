@@ -34,3 +34,32 @@ define HAL_GENERATOR_ENABLED 0
 
 # KDE_ (KDECAN ESCs)
 define AP_KDECAN_ENABLED 0
+
+# ARSPD (airspeed)
+define AP_AIRSPEED_ENABLED 0
+
+# NMEA_ (NMEA output)
+define HAL_NMEA_OUTPUT_ENABLED 0
+
+# VISO (visual odometry)
+define HAL_VISUALODOM_ENABLED 0
+
+# VTX_ (video transmitter)
+define AP_VIDEOTX_ENABLED 0
+
+# OSD (on-screen display)
+define OSD_ENABLED 0
+define OSD_PARAM_ENABLED 0
+define HAL_WITH_MSP_DISPLAYPORT 0
+
+# PRX (proximity sensors)
+define HAL_PROXIMITY_ENABLED 0
+
+# GRIP_ (gripper)
+define AP_GRIPPER_ENABLED 0
+
+# WINCH
+define AP_WINCH_ENABLED 0
+
+# TCAL (temperature calibration)
+define AP_TEMPCALIBRATION_ENABLED 0

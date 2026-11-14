@@ -73,7 +73,6 @@ const AP_Scheduler::Task Soleon::scheduler_tasks[] = {
 
     SCHED_TASK(rc_loop,              250,    130,  3),
     SCHED_TASK(throttle_loop,         50,     75,  6),
-    SCHED_TASK_CLASS(AP_GPS,               &soleon.gps,                 update,          50, 200,   9),
 #if AP_OPTICALFLOW_ENABLED
     SCHED_TASK_CLASS(AP_OpticalFlow,          &soleon.optflow,             update,         200, 160,  12),
 #endif
@@ -123,7 +122,6 @@ const AP_Scheduler::Task Soleon::scheduler_tasks[] = {
 #if AP_RPM_ENABLED
     SCHED_TASK_CLASS(AP_RPM,               &soleon.rpm_sensor,          update,          40, 200, 129),
 #endif
-    SCHED_TASK_CLASS(AP_TempCalibration,   &soleon.g2.temp_calibration, update,          10, 100, 135),
 
 #if AP_GRIPPER_ENABLED
     SCHED_TASK_CLASS(AP_Gripper,           &soleon.g2.gripper,          update,          10,  75, 147),
@@ -161,14 +159,6 @@ void Soleon::get_scheduler_tasks(const AP_Scheduler::Task *&tasks,
 constexpr int8_t Soleon::_failsafe_priorities[7];
 
 #if AP_SCRIPTING_ENABLED
-// set desired speed (m/s). Used for scripting.
-bool Soleon::set_desired_speed(float speed)
-{
-
-    wp_nav->set_speed_xy(speed * 100.0f);
-    return true;
-}
-
 // returns true if the EKF failsafe has triggered.  Only used by Lua scripts
 bool Soleon::has_ekf_failsafed() const
 {

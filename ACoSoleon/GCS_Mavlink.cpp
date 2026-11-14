@@ -227,7 +227,7 @@ float GCS_MAVLINK_Soleon::vfr_hud_airspeed() const
         // us an airspeed estimate
         return airspeed_vec_bf.length();
     }
-    return AP::gps().ground_speed();
+    return 0.0f;
 }
 
 int16_t GCS_MAVLINK_Soleon::vfr_hud_throttle() const
@@ -249,11 +249,6 @@ void GCS_MAVLINK_Soleon::send_pid_tuning()
 }
 
 // send winch status message
-void GCS_MAVLINK_Soleon::send_winch_status() const
-{
- ;
-}
-
 uint8_t GCS_MAVLINK_Soleon::sysid_my_gcs() const
 {
     return soleon.g.sysid_my_gcs;
@@ -492,7 +487,6 @@ static const ap_message STREAM_EXTRA3_msgs[] = {
 #endif
     MSG_ESC_TELEMETRY,
     MSG_GENERATOR_STATUS,
-    MSG_WINCH_STATUS,
 #if HAL_EFI_ENABLED
     MSG_EFI_STATUS,
 #endif
@@ -841,9 +835,6 @@ void GCS_MAVLINK_Soleon::handle_message(const mavlink_message_t &msg)
 
     case MAVLINK_MSG_ID_TERRAIN_DATA:
     case MAVLINK_MSG_ID_TERRAIN_CHECK:
-#if AP_TERRAIN_AVAILABLE
-        soleon.terrain.handle_data(chan, msg);
-#endif
         break;
 
 #if TOY_MODE_ENABLED == ENABLED
@@ -931,9 +922,6 @@ uint64_t GCS_MAVLINK_Soleon::capabilities() const
             MAV_PROTOCOL_CAPABILITY_SET_POSITION_TARGET_GLOBAL_INT |
             MAV_PROTOCOL_CAPABILITY_FLIGHT_TERMINATION |
             MAV_PROTOCOL_CAPABILITY_SET_ATTITUDE_TARGET |
-#if AP_TERRAIN_AVAILABLE
-            (soleon.terrain.enabled() ? MAV_PROTOCOL_CAPABILITY_TERRAIN : 0) |
-#endif
             GCS_MAVLINK::capabilities());
 }
 

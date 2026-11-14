@@ -85,8 +85,6 @@ private:
 
     void send_pid_tuning() override;
 
-    void send_winch_status() const override;
-
     void send_wind() const;
     void send_so_status(void);
     void send_so_tunnel(void);

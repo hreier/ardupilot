@@ -425,9 +425,6 @@ public:
     AP_Int16        sysid_my_gcs;
     AP_Int8         telem_delay;
 
-    AP_Float        throttle_filt;
-    AP_Int16        throttle_behavior;
-    AP_Float        pilot_takeoff_alt;
 
 #if MODE_RTL_ENABLED == ENABLED
     AP_Int32        rtl_altitude;
@@ -439,11 +436,8 @@ public:
     AP_Enum<ModeRTL::RTLAltType> rtl_alt_type;
 #endif
 
-    AP_Int16        gps_hdop_good;              // GPS Hdop value at or below this value represent a good position
 
-    AP_Int8         super_simple;
 
-    AP_Int8         wp_yaw_behavior;            // controls how the autopilot controls yaw during missions
 
 #if MODE_POSHOLD_ENABLED == ENABLED
     AP_Int16        poshold_brake_rate;         // PosHold flight mode's rotation rate during braking in deg/sec
@@ -452,8 +446,6 @@ public:
 
     // Waypoints
     //
-    AP_Int16        pilot_speed_up;    // maximum vertical ascending velocity the pilot may request
-    AP_Int16        pilot_accel_z;               // vertical acceleration the pilot may request
 
     // Throttle
     //
@@ -461,15 +453,12 @@ public:
 
     // Flight modes
     //
-    AP_Int8         simple_modes;
 
     // Misc
     //
     AP_Int32        log_bitmask;
     AP_Int8         esc_calibrate;
-    AP_Int8         radio_tuning;
 
-    AP_Int16        gcs_pid_mask;
 
     // Soleon 
     //
@@ -532,9 +521,8 @@ public:
     static const struct AP_Param::GroupInfo var_info[];
     static const struct AP_Param::GroupInfo var_info2[];
 
-    // altitude at which nav control can start in takeoff
-    AP_Float wp_navalt_min;
-
+    // whether to enforce acceptance of packets only from sysid_my_gcs
+    AP_Int8 sysid_enforce;
 
 #if STATS_ENABLED == ENABLED
     // vehicle statistics
@@ -551,9 +539,6 @@ public:
     AP_Enum<ModeThrow::ThrowType> throw_type;
 #endif
 
-    // temperature calibration handling
-    AP_TempCalibration temp_calibration;
-
 #if AP_BEACON_ENABLED
     // beacon (non-GPS positioning) library
     AP_Beacon beacon;
@@ -564,8 +549,6 @@ public:
     AP_Proximity proximity;
 #endif
 
-    // whether to enforce acceptance of packets only from sysid_my_gcs
-    AP_Int8 sysid_enforce;
     
 #if ADVANCED_FAILSAFE == ENABLED
     // advanced failsafe library
@@ -603,7 +586,6 @@ public:
 #endif
 
     // Additional pilot velocity items
-    AP_Int16    pilot_speed_dn;
 
 #if TOY_MODE_ENABLED == ENABLED
     ToyMode toy_mode;
@@ -633,8 +615,6 @@ public:
     AP_Scripting scripting;
 #endif // AP_SCRIPTING_ENABLED
 
-    AP_Float tuning_min;
-    AP_Float tuning_max;
 
 #if AC_OAPATHPLANNER_ENABLED == ENABLED
     // object avoidance path planning
@@ -690,15 +670,10 @@ public:
     AP_Float guided_timeout;
 #endif
 
-    AP_Int8                 surftrak_mode;
-    AP_Float                surftrak_tc;
 
     // ramp time of throttle during take-off
-    AP_Float takeoff_throttle_slew_time;
-    AP_Float takeoff_throttle_max;
 #if HAL_WITH_ESC_TELEM && FRAME_CONFIG != HELI_FRAME
     AP_Int16 takeoff_rpm_min;
-    AP_Int16 takeoff_rpm_max;
 #endif
 
 #if WEATHERVANE_ENABLED == ENABLED
@@ -706,10 +681,6 @@ public:
 #endif
 
     // payload place parameters
-    AP_Float pldp_thrust_placed_fraction;
-    AP_Float pldp_range_finder_minimum_m;
-    AP_Float pldp_delay_s;
-    AP_Float pldp_descent_speed_ms;
 };
 
 extern const AP_Param::Info        var_info[];

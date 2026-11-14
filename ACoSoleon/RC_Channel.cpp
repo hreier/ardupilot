@@ -33,11 +33,6 @@ bool RC_Channels_Soleon::has_valid_input() const
 
 // returns true if throttle arming checks should be run
 bool RC_Channels_Soleon::arming_check_throttle() const {
-    if ((soleon.g.throttle_behavior & THR_BEHAVE_FEEDBACK_FROM_MID_STICK) != 0) {
-        // center sprung throttle configured, dont run AP_Arming check
-        // Copter already checks this case in its own arming checks
-        return false;
-    }
     return RC_Channels::arming_check_throttle();
 }
 

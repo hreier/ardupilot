@@ -49,32 +49,6 @@ const AP_Param::Info Soleon::var_info[] = {
     // @User: Advanced
     GSCALAR(sysid_my_gcs,   "SYSID_MYGCS",     255),
 
-    // @Param: PILOT_THR_FILT
-    // @DisplayName: Throttle filter cutoff
-    // @Description: Throttle filter cutoff (Hz) - active whenever altitude control is inactive - 0 to disable
-    // @User: Advanced
-    // @Units: Hz
-    // @Range: 0 10
-    // @Increment: .5
-    GSCALAR(throttle_filt,  "PILOT_THR_FILT",     0),
-
-    // @Param: PILOT_TKOFF_ALT
-    // @DisplayName: Pilot takeoff altitude
-    // @Description: Altitude that altitude control modes will climb to when a takeoff is triggered with the throttle stick.
-    // @User: Standard
-    // @Units: cm
-    // @Range: 0.0 1000.0
-    // @Increment: 10
-    GSCALAR(pilot_takeoff_alt,  "PILOT_TKOFF_ALT",  PILOT_TKOFF_ALT_DEFAULT),
-
-    // @Param: PILOT_THR_BHV
-    // @DisplayName: Throttle stick behavior
-    // @Description: Bitmask containing various throttle stick options. TX with sprung throttle can set PILOT_THR_BHV to "1" so motor feedback when landed starts from mid-stick instead of bottom of stick.
-    // @User: Standard
-    // @Values: 0:None,1:Feedback from mid stick,2:High throttle cancels landing,4:Disarm on land detection
-    // @Bitmask: 0:Feedback from mid stick,1:High throttle cancels landing,2:Disarm on land detection
-    GSCALAR(throttle_behavior, "PILOT_THR_BHV", 0),
-
     // @Group: SERIAL
     // @Path: ../libraries/AP_SerialManager/AP_SerialManager.cpp
     GOBJECT(serial_manager, "SERIAL",   AP_SerialManager),
@@ -87,14 +61,6 @@ const AP_Param::Info Soleon::var_info[] = {
     // @Range: 0 30
     // @Increment: 1
     GSCALAR(telem_delay,            "TELEM_DELAY",     0),
-
-    // @Param: GCS_PID_MASK
-    // @DisplayName: GCS PID tuning mask
-    // @Description: bitmask of PIDs to send MAVLink PID_TUNING messages for
-    // @User: Advanced
-    // @Values: 0:None,1:Roll,2:Pitch,4:Yaw,8:AccelZ
-    // @Bitmask: 0:Roll,1:Pitch,2:Yaw,3:AccelZ
-    GSCALAR(gcs_pid_mask,           "GCS_PID_MASK",     0),
 
 #if MODE_RTL_ENABLED == ENABLED
     // @Param: RTL_ALT
@@ -159,45 +125,6 @@ const AP_Param::Info Soleon::var_info[] = {
     GSCALAR(rtl_alt_type, "RTL_ALT_TYPE", 0),
 #endif
 
-    // @Param: GPS_HDOP_GOOD
-    // @DisplayName: GPS Hdop Good
-    // @Description: GPS Hdop value at or below this value represent a good position.  Used for pre-arm checks
-    // @Range: 100 900
-    // @User: Advanced
-    GSCALAR(gps_hdop_good, "GPS_HDOP_GOOD", GPS_HDOP_GOOD_DEFAULT),
-
-    // @Param: SUPER_SIMPLE
-    // @DisplayName: Super Simple Mode
-    // @Description: Bitmask to enable Super Simple mode for some flight modes. Setting this to Disabled(0) will disable Super Simple Mode. The bitmask is for flight mode switch positions
-    // @Bitmask: 0:SwitchPos1, 1:SwitchPos2, 2:SwitchPos3, 3:SwitchPos4, 4:SwitchPos5, 5:SwitchPos6
-    // @User: Standard
-    GSCALAR(super_simple,   "SUPER_SIMPLE",     0),
-
-    // @Param: WP_YAW_BEHAVIOR
-    // @DisplayName: Yaw behaviour during missions
-    // @Description: Determines how the autopilot controls the yaw during missions and RTL
-    // @Values: 0:Never change yaw, 1:Face next waypoint, 2:Face next waypoint except RTL, 3:Face along GPS course
-    // @User: Standard
-    GSCALAR(wp_yaw_behavior,  "WP_YAW_BEHAVIOR",    WP_YAW_BEHAVIOR_DEFAULT),
-
-    // @Param: PILOT_SPEED_UP
-    // @DisplayName: Pilot maximum vertical speed ascending
-    // @Description: The maximum vertical ascending velocity the pilot may request in cm/s
-    // @Units: cm/s
-    // @Range: 50 500
-    // @Increment: 10
-    // @User: Standard
-    GSCALAR(pilot_speed_up,     "PILOT_SPEED_UP",   PILOT_VELZ_MAX),
-
-    // @Param: PILOT_ACCEL_Z
-    // @DisplayName: Pilot vertical acceleration
-    // @Description: The vertical acceleration used when pilot is controlling the altitude
-    // @Units: cm/s/s
-    // @Range: 50 500
-    // @Increment: 10
-    // @User: Standard
-    GSCALAR(pilot_accel_z,  "PILOT_ACCEL_Z",    PILOT_ACCEL_Z_DEFAULT),
-
     // @Param: THR_DZ
     // @DisplayName: Throttle deadzone
     // @Description: The deadzone above and below mid throttle in PWM microseconds. Used in AltHold, Loiter, PosHold flight modes
@@ -206,13 +133,6 @@ const AP_Param::Info Soleon::var_info[] = {
     // @Units: PWM
     // @Increment: 1
     GSCALAR(throttle_deadzone,  "THR_DZ",    THR_DZ_DEFAULT),
-
-    // @Param: SIMPLE
-    // @DisplayName: Simple mode bitmask
-    // @Description: Bitmask which holds which flight modes use simple heading mode (eg bit 0 = 1 means Flight Mode 0 uses simple mode). The bitmask is for flightmode switch positions.
-    // @Bitmask: 0:SwitchPos1, 1:SwitchPos2, 2:SwitchPos3, 3:SwitchPos4, 4:SwitchPos5, 5:SwitchPos6
-    // @User: Advanced
-    GSCALAR(simple_modes, "SIMPLE",                 0),
 
     // @Param: LOG_BITMASK
     // @DisplayName: Log bitmask
@@ -227,22 +147,6 @@ const AP_Param::Info Soleon::var_info[] = {
     // @User: Advanced
     // @Values: 0:Normal Start-up, 1:Start-up in ESC Calibration mode if throttle high, 2:Start-up in ESC Calibration mode regardless of throttle, 3:Start-up and automatically calibrate ESCs, 9:Disabled
     GSCALAR(esc_calibrate, "ESC_CALIBRATION",       0),
-
-    // @Param: TUNE
-    // @DisplayName: Channel 6 Tuning
-    // @Description: Controls which parameters (normally PID gains) are being tuned with transmitter's channel 6 knob
-    // @User: Standard
-    // @Values: 0:None,1:Stab Roll/Pitch kP,4:Rate Roll/Pitch kP,5:Rate Roll/Pitch kI,21:Rate Roll/Pitch kD,3:Stab Yaw kP,6:Rate Yaw kP,26:Rate Yaw kD,56:Rate Yaw Filter,55:Motor Yaw Headroom,14:AltHold kP,7:Throttle Rate kP,34:Throttle Accel kP,35:Throttle Accel kI,36:Throttle Accel kD,12:Loiter Pos kP,22:Velocity XY kP,28:Velocity XY kI,10:WP Speed,25:Acro Roll/Pitch deg/s,40:Acro Yaw deg/s,45:RC Feel,13:Heli Ext Gyro,38:Declination,39:Circle Rate,46:Rate Pitch kP,47:Rate Pitch kI,48:Rate Pitch kD,49:Rate Roll kP,50:Rate Roll kI,51:Rate Roll kD,52:Rate Pitch FF,53:Rate Roll FF,54:Rate Yaw FF,58:SysID Magnitude,59:PSC Angle Max
-    GSCALAR(radio_tuning, "TUNE",                   0),
-
-    // @Param: ANGLE_MAX
-    // @DisplayName: Angle Max
-    // @Description: Maximum lean angle in all flight modes
-    // @Units: cdeg
-    // @Increment: 10
-    // @Range: 1000 8000
-    // @User: Advanced
-    ASCALAR(angle_max, "ANGLE_MAX",                 DEFAULT_ANGLE_MAX),
 
 #if MODE_POSHOLD_ENABLED == ENABLED
     // @Param: PHLD_BRAKE_RATE
@@ -327,10 +231,6 @@ const AP_Param::Info Soleon::var_info[] = {
     GOBJECT(input_manager, "IM_", AC_InputManager_Heli),
 #endif
 
-    // @Group: WPNAV_
-    // @Path: ../libraries/AC_WPNav/AC_WPNav.cpp
-    GOBJECTPTR(wp_nav, "WPNAV_",       AC_WPNav),
-
     // @Group: LOIT_
     // @Path: ../libraries/AC_WPNav/AC_Loiter.cpp
     GOBJECTPTR(loiter_nav, "LOIT_", AC_Loiter),
@@ -409,11 +309,6 @@ const AP_Param::Info Soleon::var_info[] = {
     GOBJECT(sitl, "SIM_", SITL::SIM),
 #endif
 
-    // GPS driver
-    // @Group: GPS
-    // @Path: ../libraries/AP_GPS/AP_GPS.cpp
-    GOBJECT(gps, "GPS", AP_GPS),
-
     // @Group: SCHED_
     // @Path: ../libraries/AP_Scheduler/AP_Scheduler.cpp
     GOBJECT(scheduler, "SCHED_", AP_Scheduler),
@@ -453,20 +348,10 @@ const AP_Param::Info Soleon::var_info[] = {
     GOBJECTN(mode_auto.mission, mission, "MIS_", AP_Mission),
 #endif
 
-    // @Group: RSSI_
-    // @Path: ../libraries/AP_RSSI/AP_RSSI.cpp
-    GOBJECT(rssi, "RSSI_",  AP_RSSI),
-    
 #if RANGEFINDER_ENABLED == ENABLED
     // @Group: RNGFND
     // @Path: ../libraries/AP_RangeFinder/AP_RangeFinder.cpp
     GOBJECT(rangefinder,   "RNGFND", RangeFinder),
-#endif
-
-#if AP_TERRAIN_AVAILABLE
-    // @Group: TERRAIN_
-    // @Path: ../libraries/AP_Terrain/AP_Terrain.cpp
-    GOBJECT(terrain,                "TERRAIN_", AP_Terrain),
 #endif
 
 #if AP_OPTICALFLOW_ENABLED
@@ -486,10 +371,6 @@ const AP_Param::Info Soleon::var_info[] = {
     // @Path: ../libraries/AP_RPM/AP_RPM.cpp
     GOBJECT(rpm_sensor, "RPM", AP_RPM),
 #endif
-
-    // @Group: NTF_
-    // @Path: ../libraries/AP_Notify/AP_Notify.cpp
-    GOBJECT(notify, "NTF_",  AP_Notify),
 
 #if MODE_THROW_ENABLED == ENABLED
     // @Param: THROW_MOT_START
@@ -566,12 +447,6 @@ const AP_Param::Info Soleon::var_info[] = {
     GSCALAR(so_pid_pressure, "SO_PRESSURE_PID", SO_PRESSURE_PID_DEF),
     */
 
-#if OSD_ENABLED || OSD_PARAM_ENABLED
-    // @Group: OSD
-    // @Path: ../libraries/AP_OSD/AP_OSD.cpp
-    GOBJECT(osd, "OSD", AP_OSD),
-#endif
-
 #if AC_CUSTOMCONTROL_MULTI_ENABLED == ENABLED
     // @Group: CC
     // @Path: ../libraries/AC_CustomControl/AC_CustomControl.cpp
@@ -593,13 +468,6 @@ const AP_Param::Info Soleon::var_info[] = {
   2nd group of parameters
  */
 const AP_Param::GroupInfo ParametersG2::var_info[] = {
-
-    // @Param: WP_NAVALT_MIN
-    // @DisplayName: Minimum navigation altitude
-    // @Description: This is the altitude in meters above which for navigation can begin. This applies in auto takeoff and auto landing.
-    // @Range: 0 5
-    // @User: Standard
-    AP_GROUPINFO("WP_NAVALT_MIN", 1, ParametersG2, wp_navalt_min, 0),
 
     // index 2 was BTN_ (AP_Button) - removed, do not reuse
 
@@ -638,12 +506,6 @@ const AP_Param::GroupInfo ParametersG2::var_info[] = {
     AP_SUBGROUPINFO(beacon, "BCN", 14, ParametersG2, AP_Beacon),
 #endif
 
-#if HAL_PROXIMITY_ENABLED
-    // @Group: PRX
-    // @Path: ../libraries/AP_Proximity/AP_Proximity.cpp
-    AP_SUBGROUPINFO(proximity, "PRX", 8, ParametersG2, AP_Proximity),
-#endif
-
     // ACRO_Y_EXPO (9) moved to Command Model Class
 
 #if MODE_ACRO_ENABLED == ENABLED
@@ -668,12 +530,6 @@ const AP_Param::GroupInfo ParametersG2::var_info[] = {
     AP_SUBGROUPINFO(stats, "STAT", 12, ParametersG2, AP_Stats),
 #endif
 
-#if AP_GRIPPER_ENABLED
-    // @Group: GRIP_
-    // @Path: ../libraries/AP_Gripper/AP_Gripper.cpp
-    AP_SUBGROUPINFO(gripper, "GRIP_", 13, ParametersG2, AP_Gripper),
-#endif
-
     // @Group: SERVO
     // @Path: ../libraries/SRV_Channel/SRV_Channels.cpp
     AP_SUBGROUPINFO(servo_channels, "SERVO", 16, ParametersG2, SRV_Channels),
@@ -683,10 +539,6 @@ const AP_Param::GroupInfo ParametersG2::var_info[] = {
     AP_SUBGROUPINFO(rc_channels, "RC", 17, ParametersG2, RC_Channels_Soleon),
 
     // 18 was used by AP_VisualOdom
-
-    // @Group: TCAL
-    // @Path: ../libraries/AP_TempCalibration/AP_TempCalibration.cpp
-    AP_SUBGROUPINFO(temp_calibration, "TCAL", 19, ParametersG2, AP_TempCalibration),
 
 #if TOY_MODE_ENABLED == ENABLED
     // @Group: TMODE
@@ -703,19 +555,7 @@ const AP_Param::GroupInfo ParametersG2::var_info[] = {
 #if AP_WINCH_ENABLED
     // 22 was AP_WheelEncoder
 
-    // @Group: WINCH
-    // @Path: ../libraries/AP_Winch/AP_Winch.cpp
-    AP_SUBGROUPINFO(winch, "WINCH", 23, ParametersG2, AP_Winch),
 #endif
-
-    // @Param: PILOT_SPEED_DN
-    // @DisplayName: Pilot maximum vertical speed descending
-    // @Description: The maximum vertical descending velocity the pilot may request in cm/s.  If 0 PILOT_SPEED_UP value is used.
-    // @Units: cm/s
-    // @Range: 0 500
-    // @Increment: 10
-    // @User: Standard
-    AP_GROUPINFO("PILOT_SPEED_DN", 24, ParametersG2, pilot_speed_dn, 0),
 
 
 #ifdef USER_PARAMS_ENABLED
@@ -733,18 +573,6 @@ const AP_Param::GroupInfo ParametersG2::var_info[] = {
     // @Path: ../libraries/AP_Scripting/AP_Scripting.cpp
     AP_SUBGROUPINFO(scripting, "SCR_", 30, ParametersG2, AP_Scripting),
 #endif
-
-    // @Param: TUNE_MIN
-    // @DisplayName: Tuning minimum
-    // @Description: Minimum value that the parameter currently being tuned with the transmitter's channel 6 knob will be set to
-    // @User: Standard
-    AP_GROUPINFO("TUNE_MIN", 31, ParametersG2, tuning_min, 0),
-
-    // @Param: TUNE_MAX
-    // @DisplayName: Tuning maximum
-    // @Description: Maximum value that the parameter currently being tuned with the transmitter's channel 6 knob will be set to
-    // @User: Standard
-    AP_GROUPINFO("TUNE_MAX", 32, ParametersG2, tuning_max, 0),
 
 #if AC_OAPATHPLANNER_ENABLED == ENABLED
     // @Group: OA_
@@ -871,14 +699,6 @@ const AP_Param::GroupInfo ParametersG2::var_info[] = {
 #endif
 
 
-    // @Param: TKOFF_SLEW_TIME
-    // @DisplayName: Slew time of throttle during take-off
-    // @Description: Time to slew the throttle from minimum to maximum while checking for a succsessful takeoff.
-    // @Units: s
-    // @Range: 0.25 5.0
-    // @User: Standard
-    AP_GROUPINFO("TKOFF_SLEW_TIME", 57, ParametersG2, takeoff_throttle_slew_time, 2.0),
-
 #if HAL_WITH_ESC_TELEM && FRAME_CONFIG != HELI_FRAME
     // @Param: TKOFF_RPM_MIN
     // @DisplayName: Takeoff Check RPM minimum
@@ -927,61 +747,6 @@ const AP_Param::GroupInfo ParametersG2::var_info[] = {
  */
 const AP_Param::GroupInfo ParametersG2::var_info2[] = {
 
-    // @Param: PLDP_THRESH
-    // @DisplayName: Payload Place thrust ratio threshold
-    // @Description: Ratio of vertical thrust during decent below which payload touchdown will trigger.
-    // @Range: 0.5 0.9
-    // @User: Standard
-    AP_GROUPINFO("PLDP_THRESH", 1, ParametersG2, pldp_thrust_placed_fraction, 0.9),
-
-    // @Param: PLDP_RNG_MIN
-    // @DisplayName: Payload Place minimum range finder altitude
-    // @Description: Minimum range finder altitude in m to trigger payload touchdown, set to zero to disable.
-    // @Units: m
-    // @Range: 0 100
-    // @User: Standard
-    AP_GROUPINFO("PLDP_RNG_MIN", 2, ParametersG2, pldp_range_finder_minimum_m, 0.0),
-
-    // @Param: PLDP_DELAY
-    // @DisplayName: Payload Place climb delay
-    // @Description: Delay after release, in seconds, before aircraft starts to climb back to starting altitude.
-    // @Units: s
-    // @Range: 0 120
-    // @User: Standard
-    AP_GROUPINFO("PLDP_DELAY", 3, ParametersG2, pldp_delay_s, 0.0),
-
-    // @Param: PLDP_SPEED_DN
-    // @DisplayName: Payload Place decent speed
-    // @Description: The maximum vertical decent velocity in m/s. If 0 LAND_SPEED value is used.
-    // @Units: m/s
-    // @Range: 0 5
-    // @User: Standard
-    AP_GROUPINFO("PLDP_SPEED_DN", 4, ParametersG2, pldp_descent_speed_ms, 0.0),
-
-    // @Param: SURFTRAK_TC
-    // @DisplayName: Surface Tracking Filter Time Constant
-    // @Description: Time to achieve 63.2% of the surface altitude measurement change.  If 0 filtering is disabled
-    // @Units: s
-    // @Range: 0 5
-    // @User: Advanced
-    AP_GROUPINFO("SURFTRAK_TC", 5, ParametersG2, surftrak_tc, 1.0),
-
-    // @Param: TKOFF_THR_MAX
-    // @DisplayName: Takeoff maximum throttle during take-off ramp up
-    // @Description: Takeoff maximum throttle allowed before controllers assume the aircraft is airborne during the takeoff process.
-    // @Range: 0.0 0.9
-    // @User: Advanced
-    AP_GROUPINFO("TKOFF_THR_MAX", 6, ParametersG2, takeoff_throttle_max, 0.9),
-
-#if HAL_WITH_ESC_TELEM && FRAME_CONFIG != HELI_FRAME
-    // @Param: TKOFF_RPM_MAX
-    // @DisplayName: Takeoff Check RPM maximum
-    // @Description: Takeoff is not permitted until motors report no more than this RPM.  Set to zero to disable check
-    // @Range: 0 10000
-    // @User: Standard
-    AP_GROUPINFO("TKOFF_RPM_MAX", 7, ParametersG2, takeoff_rpm_max, 0),
-#endif
-
     // ID 62 is reserved for the AP_SUBGROUPEXTENSION
 
     AP_GROUPEND
@@ -991,7 +756,7 @@ const AP_Param::GroupInfo ParametersG2::var_info2[] = {
   constructor for g2 object
  */
 ParametersG2::ParametersG2(void)
-    : temp_calibration() // this doesn't actually need constructing, but removing it here is problematic syntax-wise
+    : sysid_enforce() // first member; anchors the conditional initialiser list below
 #if AP_BEACON_ENABLED
     , beacon()
 #endif

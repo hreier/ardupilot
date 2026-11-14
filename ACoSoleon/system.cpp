@@ -36,15 +36,10 @@ void Soleon::init_ardupilot()
     g2.winch.init();
 #endif
 
-    // initialise notify system
-    notify.init();
     notify_flight_mode();
 
     // initialise battery monitor
     battery.init();
-
-    // Init RSSI
-    rssi.init();
 
     // setup telem slots with serial ports
     gcs().setup_uarts();
@@ -81,10 +76,6 @@ void Soleon::init_ardupilot()
      *  the RC library being initialised.
      */
     hal.scheduler->register_timer_failsafe(failsafe_check_static, 1000);
-
-    // Do GPS init
-   // gps.set_log_gps_bit(MASK_LOG_GPS);
-    gps.init(serial_manager);
 
 
 #if AP_OPTICALFLOW_ENABLED

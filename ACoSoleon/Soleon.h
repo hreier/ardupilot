@@ -416,7 +416,6 @@ private:
     // Attitude, Position and Waypoint navigation objects
     // To-Do: move inertial nav up or other navigation variables down here
     AC_PosControl *pos_control;
-    AC_WPNav *wp_nav;
     AC_Loiter *loiter_nav;
 
 #if AC_CUSTOMCONTROL_MULTI_ENABLED == ENABLED
@@ -465,10 +464,6 @@ private:
     AP_LandingGear landinggear;
 #endif
 
-    // terrain handling
-#if AP_TERRAIN_AVAILABLE
-    AP_Terrain terrain;
-#endif
 
     // Precision Landing
 #if AC_PRECLAND_ENABLED
@@ -582,7 +577,6 @@ private:
     bool get_circle_radius(float &radius_m) override;
     bool set_circle_rate(float rate_dps) override;
 #endif
-    bool set_desired_speed(float speed) override;
 #if MODE_AUTO_ENABLED == ENABLED
     bool nav_scripting_enable(uint8_t mode) override;
     bool nav_script_time(uint16_t &id, uint8_t &cmd, float &arg1, float &arg2, int16_t &arg3, int16_t &arg4) override;
