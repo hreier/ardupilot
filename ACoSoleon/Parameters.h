@@ -468,7 +468,6 @@ public:
     AP_Int32        log_bitmask;
     AP_Int8         esc_calibrate;
     AP_Int8         radio_tuning;
-    AP_Int8         disarm_delay;
 
     AP_Int16        gcs_pid_mask;
 
@@ -682,8 +681,6 @@ public:
 #if MODE_RTL_ENABLED == ENABLED
     AP_Int32 rtl_options;
 #endif
-
-    AP_Int32 flight_options;
 
 #if RANGEFINDER_ENABLED == ENABLED
     AP_Float rangefinder_filt;
