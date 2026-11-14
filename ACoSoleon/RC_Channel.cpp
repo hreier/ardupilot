@@ -11,26 +11,8 @@
 
 int8_t RC_Channels_Soleon::flight_mode_channel_number() const
 {
-    return soleon.g.flight_mode_chan.get();
-}
-
-void RC_Channel_Soleon::mode_switch_changed(modeswitch_pos_t new_pos)
-{
-    if (new_pos < 0 || (uint8_t)new_pos > soleon.num_flight_modes) {
-        // should not have been called
-        return;
-    }
-
-    if (!soleon.set_mode((Mode::Number)soleon.flight_modes[new_pos].get(), ModeReason::RC_COMMAND)) {
-        return;
-    }
-
-    if (!rc().find_channel_for_option(AUX_FUNC::SIMPLE_MODE) &&
-        !rc().find_channel_for_option(AUX_FUNC::SUPERSIMPLE_MODE)) {
-        // if none of the Aux Switches are set to Simple or Super Simple Mode then
-        // set Simple Mode using stored parameters from EEPROM
-
-    }
+    // no flight mode channel (FLTMODE parameters removed)
+    return 0;
 }
 
 bool RC_Channels_Soleon::in_rc_failsafe() const

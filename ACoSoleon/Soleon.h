@@ -34,6 +34,7 @@
 
 // Application dependencies
 #include <AP_Logger/AP_Logger.h>            // ArduPilot Mega Flash Memory Library
+#include <AP_BattMonitor/AP_BattMonitor.h>      // Battery monitor library
 #include <AP_Math/AP_Math.h>                // ArduPilot Mega Vector/Matrix math Library
 #include <AP_Motors/AP_Motors.h>            // AP Motors library
 #include <AP_Stats/AP_Stats.h>              // statistics library
@@ -229,10 +230,6 @@ private:
 
 
     AP_Logger logger;
-
-    // flight modes convenience array
-    AP_Int8 *flight_modes;
-    const uint8_t num_flight_modes = 6;
 
     struct RangeFinderState {
         bool enabled:1;
@@ -547,15 +544,6 @@ private:
         BRAKE_LAND         = 7
     };
 
-    enum class FailsafeOption {
-        RC_CONTINUE_IF_AUTO             = (1<<0),   // 1
-        GCS_CONTINUE_IF_AUTO            = (1<<1),   // 2
-        RC_CONTINUE_IF_GUIDED           = (1<<2),   // 4
-        CONTINUE_IF_LANDING             = (1<<3),   // 8
-        GCS_CONTINUE_IF_PILOT_CONTROL   = (1<<4),   // 16
-        RELEASE_GRIPPER                 = (1<<5),   // 32
-    };
-
 
     enum class FlightOptions {
         DISABLE_THRUST_LOSS_CHECK     = (1<<0),   // 1
@@ -633,13 +621,7 @@ private:
     bool far_from_EKF_origin(const Location& loc);
 
     // events.cpp
-    bool failsafe_option(FailsafeOption opt) const;
-    void failsafe_radio_on_event();
-    void failsafe_radio_off_event();
     void handle_battery_failsafe(const char* type_str, const int8_t action);
-    void failsafe_gcs_check();
-    void failsafe_gcs_on_event(void);
-    void failsafe_gcs_off_event(void);
     void failsafe_terrain_check();
     void failsafe_terrain_set_status(bool data_ok);
 
@@ -725,7 +707,6 @@ private:
     void init_rc_in();
     void init_rc_out();
     void read_radio();
-    void set_throttle_and_failsafe(uint16_t throttle_pwm);
     void set_throttle_zero_flag(int16_t throttle_control);
     //int16_t get_throttle_mid(void);
 

@@ -206,7 +206,6 @@ void Soleon::rc_loop()
     // Read radio and 3-position switch on radio
     // -----------------------------------------
     read_radio();
-    rc().read_mode_switch();
 }
 
 // throttle_loop - should be run at 50 hz
@@ -268,9 +267,6 @@ void Soleon::twentyfive_hz_logging()
 // three_hz_loop - 3hz loop
 void Soleon::three_hz_loop()
 {
-    // check if we've lost contact with the ground station
-    failsafe_gcs_check();
-
     // check if we've lost terrain data
     failsafe_terrain_check();
 
@@ -341,7 +337,6 @@ bool Soleon::get_rate_ef_targets(Vector3f& rate_ef_targets) const
  */
 Soleon::Soleon(void)
     : logger(g.so_log_bitmask),
-    flight_modes(&g.flight_mode1),
     simple_cos_yaw(1.0f),
     super_simple_cos_yaw(1.0),
     land_accel_ef_filter(LAND_DETECTOR_ACCEL_LPF_CUTOFF),

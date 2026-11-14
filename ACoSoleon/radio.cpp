@@ -73,10 +73,6 @@ void Soleon::read_radio()
         // not timed out yet
         return;
     }
-    if (!g.failsafe_throttle) {
-        // throttle failsafe not enabled
-        return;
-    }
     // if (!ap.rc_receiver_present && !motors->armed()) {
     //     // we only failsafe if we are armed OR we have ever seen an RC receiver
     //     return;
@@ -85,42 +81,6 @@ void Soleon::read_radio()
     // Log an error and enter failsafe.
     AP::logger().Write_Error(LogErrorSubsystem::RADIO, LogErrorCode::RADIO_LATE_FRAME);
 //haRe    set_failsafe_radio(true);
-}
-
-#define FS_COUNTER 3        // radio failsafe kicks in after 3 consecutive throttle values below failsafe_throttle_value
-void Soleon::set_throttle_and_failsafe(uint16_t throttle_pwm)
-{
-    // if failsafe not enabled pass through throttle and exit
-    if(g.failsafe_throttle == FS_THR_DISABLED) {
-        return;
-    }
-
-    //check for low throttle value
-    if (throttle_pwm < (uint16_t)g.failsafe_throttle_value) {
-
-        // if we are already in failsafe or motors not armed pass through throttle and exit
-        if (failsafe.radio || !(ap.rc_receiver_present /*|| motors->armed()*/)) {
-            return;
-        }
-
-        // check for 3 low throttle values
-        // Note: we do not pass through the low throttle until 3 low throttle values are received
-        failsafe.radio_counter++;
-        if( failsafe.radio_counter >= FS_COUNTER ) {
-            failsafe.radio_counter = FS_COUNTER;  // check to ensure we don't overflow the counter
-        }
-    }else{
-        // we have a good throttle so reduce failsafe counter
-        failsafe.radio_counter--;
-        if( failsafe.radio_counter <= 0 ) {
-            failsafe.radio_counter = 0;   // check to ensure we don't underflow the counter
-
-            // disengage failsafe after three (nearly) consecutive valid throttle values
-            if (failsafe.radio) {
-            }
-        }
-        // pass through throttle
-    }
 }
 
 #define THROTTLE_ZERO_DEBOUNCE_TIME_MS 400

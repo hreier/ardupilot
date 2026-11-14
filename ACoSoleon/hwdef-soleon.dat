@@ -1,0 +1,36 @@
+# ACoSoleon feature configuration
+#
+# Disables library features (and their parameter groups) that are not
+# used by ACoSoleon. The libraries themselves stay in the tree.
+#
+# Must be passed at configure time:
+#   ./waf configure --board CubeOrangePlus --extra-hwdef=$PWD/ACoSoleon/hwdef-soleon.dat
+
+# CAM, CAM1, CAM2 (camera) and CAM_RC_ (RunCam)
+define AP_CAMERA_ENABLED 0
+define HAL_RUNCAM_ENABLED 0
+
+# MNT (camera mount / gimbal)
+define HAL_MOUNT_ENABLED 0
+
+# EAHRS (external AHRS)
+define HAL_EXTERNAL_AHRS_ENABLED 0
+
+# EFI (electronic fuel injection)
+define HAL_EFI_ENABLED 0
+
+# FFT_ (gyro FFT)
+define HAL_GYROFFT_ENABLED 0
+
+# FILT (generic filters)
+define AP_FILTER_NUM_FILTERS 0
+define AP_FILTER_ENABLED 0
+
+# FRSKY_ (FrSky telemetry)
+define AP_FRSKY_TELEM_ENABLED 0
+
+# GEN_ (generator)
+define HAL_GENERATOR_ENABLED 0
+
+# KDE_ (KDECAN ESCs)
+define AP_KDECAN_ENABLED 0

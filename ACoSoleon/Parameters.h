@@ -439,7 +439,6 @@ public:
     AP_Enum<ModeRTL::RTLAltType> rtl_alt_type;
 #endif
 
-    AP_Int8         failsafe_gcs;               // ground station failsafe behavior
     AP_Int16        gps_hdop_good;              // GPS Hdop value at or below this value represent a good position
 
     AP_Int8         super_simple;
@@ -453,41 +452,24 @@ public:
 
     // Waypoints
     //
-    AP_Int16        land_speed;
-    AP_Int16        land_speed_high;
     AP_Int16        pilot_speed_up;    // maximum vertical ascending velocity the pilot may request
     AP_Int16        pilot_accel_z;               // vertical acceleration the pilot may request
 
     // Throttle
     //
-    AP_Int8         failsafe_throttle;
-    AP_Int16        failsafe_throttle_value;
     AP_Int16        throttle_deadzone;
 
     // Flight modes
     //
-    AP_Int8         flight_mode1;
-    AP_Int8         flight_mode2;
-    AP_Int8         flight_mode3;
-    AP_Int8         flight_mode4;
-    AP_Int8         flight_mode5;
-    AP_Int8         flight_mode6;
     AP_Int8         simple_modes;
-    AP_Int8         flight_mode_chan;
-    AP_Int8         initial_mode;
 
     // Misc
     //
     AP_Int32        log_bitmask;
     AP_Int8         esc_calibrate;
     AP_Int8         radio_tuning;
-    AP_Int8         frame_type;
     AP_Int8         disarm_delay;
 
-    AP_Int8         land_repositioning;
-    AP_Int8         fs_ekf_action;
-    AP_Int8         fs_crash_check;
-    AP_Float        fs_ekf_thresh;
     AP_Int16        gcs_pid_mask;
 
     // Soleon 
@@ -570,9 +552,6 @@ public:
     AP_Enum<ModeThrow::ThrowType> throw_type;
 #endif
 
-    // ground effect compensation enable/disable
-    AP_Int8 gndeffect_comp_enabled;
-
     // temperature calibration handling
     AP_TempCalibration temp_calibration;
 
@@ -601,9 +580,6 @@ public:
     AP_Float acro_thr_mid;
 #endif
 
-    // frame class
-    AP_Int8 frame_class;
-
     // RC input channels
     RC_Channels_Soleon rc_channels;
     
@@ -629,9 +605,6 @@ public:
 
     // Additional pilot velocity items
     AP_Int16    pilot_speed_dn;
-
-    // Land alt final stage
-    AP_Int16 land_alt_low;
 
 #if TOY_MODE_ENABLED == ENABLED
     ToyMode toy_mode;
@@ -674,12 +647,6 @@ public:
     void *mode_systemid_ptr;
 #endif
 
-    // vibration failsafe enable/disable
-    AP_Int8 fs_vibe_enabled;
-
-    // Failsafe options bitmask #36
-    AP_Int32 fs_options;
-
 #if MODE_AUTOROTATE_ENABLED == ENABLED
     // Autonmous autorotation
     AC_Autorotation arot;
@@ -711,7 +678,6 @@ public:
     AP_Int32 guided_options;
 #endif
 
-    AP_Float fs_gcs_timeout;
 
 #if MODE_RTL_ENABLED == ENABLED
     AP_Int32 rtl_options;
@@ -728,8 +694,6 @@ public:
 #endif
 
     AP_Int8                 surftrak_mode;
-    AP_Int8                 failsafe_dr_enable;
-    AP_Int16                failsafe_dr_timeout;
     AP_Float                surftrak_tc;
 
     // ramp time of throttle during take-off
