@@ -62,16 +62,10 @@ const AP_Scheduler::Task Soleon::scheduler_tasks[] = {
     // update the output signals (e.g. servos)
     FAST_TASK(update_outputs),
 
-    // run EKF state estimator (expensive)
-    FAST_TASK(read_AHRS),
-
     // Runs the Soleon Aircontroller thread 
     // It's similar to update_flight_mode in the pilot some kind of 'entry point' for the Soleon Controller
     FAST_TASK(update_soleon_ctrl_mode),
     
-    // update home from EKF if necessary
-    FAST_TASK(update_home_from_EKF),
-
 #if HAL_MOUNT_ENABLED
     // camera mount's fast update
     FAST_TASK_CLASS(AP_Mount, &soleon.camera_mount, update_fast),
@@ -83,7 +77,7 @@ const AP_Scheduler::Task Soleon::scheduler_tasks[] = {
 #if AP_OPTICALFLOW_ENABLED
     SCHED_TASK_CLASS(AP_OpticalFlow,          &soleon.optflow,             update,         200, 160,  12),
 #endif
-    SCHED_TASK(update_batt_compass,   10,    120, 15),
+    SCHED_TASK(update_battery,        10,    120, 15),
     SCHED_TASK_CLASS(RC_Channels, (RC_Channels*)&soleon.g2.rc_channels, read_aux_all,    10,  50,  18),
     SCHED_TASK_CLASS(WeightSens,  &soleon.g2.so_scale,                  update,          10,  50,  18),
     SCHED_TASK_CLASS(PressSens,   &soleon.g2.so_press,                  update,          20,  50,  18),
@@ -98,14 +92,12 @@ const AP_Scheduler::Task Soleon::scheduler_tasks[] = {
 #if AP_BEACON_ENABLED
     SCHED_TASK_CLASS(AP_Beacon,            &soleon.g2.beacon,           update,         400,  50,  39),
 #endif
-    SCHED_TASK(update_altitude,       10,    100,  42),
 
 //    SCHED_TASK_CLASS(SO_TankSupervision,     &soleon.TankSupervision,       update,        10,  90,  54),
     SCHED_TASK(three_hz_loop,          3,     75, 57),
 #if AP_SERVORELAYEVENTS_ENABLED
     SCHED_TASK_CLASS(AP_ServoRelayEvents,  &soleon.ServoRelayEvents,      update_events, 50,  75,  60),
 #endif
-    SCHED_TASK_CLASS(AP_Baro,              &soleon.barometer,             accumulate,    50,  90,  63),
 
 #if LOGGING_ENABLED == ENABLED
     SCHED_TASK(loop_rate_logging, LOOP_RATE,    50,  75),
@@ -151,9 +143,6 @@ const AP_Scheduler::Task Soleon::scheduler_tasks[] = {
 #endif
 #ifdef USERHOOK_SUPERSLOWLOOP
     SCHED_TASK(userhook_SuperSlowLoop, 1,     75, 165),
-#endif
-#if HAL_BUTTON_ENABLED
-    SCHED_TASK_CLASS(AP_Button,            &soleon.button,              update,           5, 100, 168),
 #endif
 #if STATS_ENABLED == ENABLED
     SCHED_TASK_CLASS(AP_Stats,             &soleon.g2.stats,            update,           1, 100, 171),
@@ -229,19 +218,11 @@ void Soleon::throttle_loop()
 
 }
 
-// update_batt_compass - read battery and compass
+// update_battery - read battery
 // should be called at 10hz
-void Soleon::update_batt_compass(void)
+void Soleon::update_battery(void)
 {
-    // read battery before compass because it may be used for motor interference compensation
     battery.read();
-
-    if(AP::compass().available()) {
-        // update compass with throttle value - used for compassmot
-        //compass.set_throttle(motors->get_throttle());
-        compass.set_voltage(battery.voltage());
-        compass.read();
-    }
 }
 
 //-----------------------------------------------------
@@ -329,20 +310,6 @@ void Soleon::init_simple_bearing()
 }
 
 
-
-void Soleon::read_AHRS(void)
-{
-    // we tell AHRS to skip INS update as we have already done it in fast_loop()
-    ahrs.update(true);
-}
-
-// read baro and log control tuning
-void Soleon::update_altitude()
-{
-    // read in baro altitude
-    read_barometer();
-
-}
 
 // vehicle specific waypoint info helpers
 bool Soleon::get_wp_distance_m(float &distance) const

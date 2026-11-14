@@ -68,7 +68,7 @@ public:
         k_param_sitl = 10,
 
         // barometer object (needed for SITL)
-        k_param_barometer,
+        k_param_barometer,                  // unused - BARO group removed, do not reuse
 
         // scheduler object (for debugging)
         k_param_scheduler,
@@ -247,7 +247,7 @@ public:
         k_param_input_voltage,  // deprecated - can be deleted
         k_param_pack_capacity,  // deprecated - can be deleted
         k_param_compass_enabled_deprecated,
-        k_param_compass,
+        k_param_compass,                    // unused - COMPASS_ group removed, do not reuse
         k_param_rangefinder_enabled_old, // deprecated
         k_param_frame_type,
         k_param_optflow_enabled,    // deprecated
@@ -258,7 +258,7 @@ public:
         k_param_super_simple = 155,
         k_param_axis_enabled = 157, // deprecated - remove with next eeprom number change
         k_param_copter_leds_mode,   // deprecated - remove with next eeprom number change
-        k_param_ahrs, // AHRS group // 159
+        k_param_ahrs, // 159 unused - AHRS_ group removed, do not reuse
 
         //
         // 160: Navigation parameters
@@ -377,7 +377,7 @@ public:
         k_param_rtl_climb_min,
         k_param_rpm_sensor,
         k_param_autotune_min_d, // remove
-        k_param_arming, // 252  - AP_Arming
+        k_param_arming, // 252 unused - ARMING_ group removed, do not reuse
         k_param_logger = 253, // 253 - Logging Group
 
         // 254,255: reserved
@@ -554,10 +554,6 @@ public:
     // altitude at which nav control can start in takeoff
     AP_Float wp_navalt_min;
 
-    // button checking
-#if HAL_BUTTON_ENABLED
-    AP_Button *button_ptr;
-#endif
 
 #if STATS_ENABLED == ENABLED
     // vehicle statistics
