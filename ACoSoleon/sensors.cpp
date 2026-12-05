@@ -1,13 +1,5 @@
 #include "Soleon.h"
 
-// return barometric altitude in centimeters
-void Soleon::read_barometer(void)
-{
-    barometer.update();
-
-    baro_alt = barometer.get_altitude() * 100.0f;
-}
-
 void Soleon::init_rangefinder(void)
 {
 #if RANGEFINDER_ENABLED == ENABLED

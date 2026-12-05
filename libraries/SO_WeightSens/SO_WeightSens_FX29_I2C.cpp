@@ -244,7 +244,7 @@ void SO_WeightSens_FX29_I2C::do_LOG()
         return;
     }
     
-    AP::logger().Write("SCAL", "TimeUS,OutFilt,RowSum,Row0,Row1,Row2,err0,err1,err2", "QfffffIII",
+    AP::logger().Write("_WSE", "TimeUS,OutFilt,RowSum,Row0,Row1,Row2,err0,err1,err2", "QfffffIII",
             AP_HAL::micros64(),
             (double)state.weight_kg,
             (double)(sens0_row+sens1_row+sens2_row),

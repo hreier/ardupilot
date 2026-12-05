@@ -1,8 +1,17 @@
 #!/usr/bin/env python
 # encoding: utf-8
 
+SOLEON_HWDEF_EXTRA = 'hwdef-soleon.dat'
+
 def build(bld):
     vehicle = bld.path.name
+
+    # ACoSoleon requires its feature configuration (hwdef-soleon.dat) on ChibiOS boards
+    building_soleon = bld.cmd == 'soleon' or 'bin/aco-soleon' in (bld.targets or '')
+    hwdef_extra = bld.env.HWDEF_EXTRA or ''
+    if building_soleon and bld.env.BOARD_CLASS == 'ChibiOS' and not hwdef_extra.endswith(SOLEON_HWDEF_EXTRA):
+        bld.fatal('ACoSoleon: configure with --extra-hwdef=%s' %
+                  bld.srcnode.find_node('ACoSoleon/' + SOLEON_HWDEF_EXTRA).abspath())
     bld.ap_stlib(
         name=vehicle + '_libs',
         ap_vehicle=vehicle,

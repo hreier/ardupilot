@@ -68,7 +68,7 @@ public:
         k_param_sitl = 10,
 
         // barometer object (needed for SITL)
-        k_param_barometer,
+        k_param_barometer,                  // unused - BARO group removed, do not reuse
 
         // scheduler object (for debugging)
         k_param_scheduler,
@@ -247,7 +247,7 @@ public:
         k_param_input_voltage,  // deprecated - can be deleted
         k_param_pack_capacity,  // deprecated - can be deleted
         k_param_compass_enabled_deprecated,
-        k_param_compass,
+        k_param_compass,                    // unused - COMPASS_ group removed, do not reuse
         k_param_rangefinder_enabled_old, // deprecated
         k_param_frame_type,
         k_param_optflow_enabled,    // deprecated
@@ -258,7 +258,7 @@ public:
         k_param_super_simple = 155,
         k_param_axis_enabled = 157, // deprecated - remove with next eeprom number change
         k_param_copter_leds_mode,   // deprecated - remove with next eeprom number change
-        k_param_ahrs, // AHRS group // 159
+        k_param_ahrs, // 159 unused - AHRS_ group removed, do not reuse
 
         //
         // 160: Navigation parameters
@@ -377,7 +377,7 @@ public:
         k_param_rtl_climb_min,
         k_param_rpm_sensor,
         k_param_autotune_min_d, // remove
-        k_param_arming, // 252  - AP_Arming
+        k_param_arming, // 252 unused - ARMING_ group removed, do not reuse
         k_param_logger = 253, // 253 - Logging Group
 
         // 254,255: reserved
@@ -425,9 +425,6 @@ public:
     AP_Int16        sysid_my_gcs;
     AP_Int8         telem_delay;
 
-    AP_Float        throttle_filt;
-    AP_Int16        throttle_behavior;
-    AP_Float        pilot_takeoff_alt;
 
 #if MODE_RTL_ENABLED == ENABLED
     AP_Int32        rtl_altitude;
@@ -439,12 +436,8 @@ public:
     AP_Enum<ModeRTL::RTLAltType> rtl_alt_type;
 #endif
 
-    AP_Int8         failsafe_gcs;               // ground station failsafe behavior
-    AP_Int16        gps_hdop_good;              // GPS Hdop value at or below this value represent a good position
 
-    AP_Int8         super_simple;
 
-    AP_Int8         wp_yaw_behavior;            // controls how the autopilot controls yaw during missions
 
 #if MODE_POSHOLD_ENABLED == ENABLED
     AP_Int16        poshold_brake_rate;         // PosHold flight mode's rotation rate during braking in deg/sec
@@ -453,42 +446,19 @@ public:
 
     // Waypoints
     //
-    AP_Int16        land_speed;
-    AP_Int16        land_speed_high;
-    AP_Int16        pilot_speed_up;    // maximum vertical ascending velocity the pilot may request
-    AP_Int16        pilot_accel_z;               // vertical acceleration the pilot may request
 
     // Throttle
     //
-    AP_Int8         failsafe_throttle;
-    AP_Int16        failsafe_throttle_value;
     AP_Int16        throttle_deadzone;
 
     // Flight modes
     //
-    AP_Int8         flight_mode1;
-    AP_Int8         flight_mode2;
-    AP_Int8         flight_mode3;
-    AP_Int8         flight_mode4;
-    AP_Int8         flight_mode5;
-    AP_Int8         flight_mode6;
-    AP_Int8         simple_modes;
-    AP_Int8         flight_mode_chan;
-    AP_Int8         initial_mode;
 
     // Misc
     //
     AP_Int32        log_bitmask;
     AP_Int8         esc_calibrate;
-    AP_Int8         radio_tuning;
-    AP_Int8         frame_type;
-    AP_Int8         disarm_delay;
 
-    AP_Int8         land_repositioning;
-    AP_Int8         fs_ekf_action;
-    AP_Int8         fs_crash_check;
-    AP_Float        fs_ekf_thresh;
-    AP_Int16        gcs_pid_mask;
 
     // Soleon 
     //
@@ -551,13 +521,8 @@ public:
     static const struct AP_Param::GroupInfo var_info[];
     static const struct AP_Param::GroupInfo var_info2[];
 
-    // altitude at which nav control can start in takeoff
-    AP_Float wp_navalt_min;
-
-    // button checking
-#if HAL_BUTTON_ENABLED
-    AP_Button *button_ptr;
-#endif
+    // whether to enforce acceptance of packets only from sysid_my_gcs
+    AP_Int8 sysid_enforce;
 
 #if STATS_ENABLED == ENABLED
     // vehicle statistics
@@ -574,12 +539,6 @@ public:
     AP_Enum<ModeThrow::ThrowType> throw_type;
 #endif
 
-    // ground effect compensation enable/disable
-    AP_Int8 gndeffect_comp_enabled;
-
-    // temperature calibration handling
-    AP_TempCalibration temp_calibration;
-
 #if AP_BEACON_ENABLED
     // beacon (non-GPS positioning) library
     AP_Beacon beacon;
@@ -590,8 +549,6 @@ public:
     AP_Proximity proximity;
 #endif
 
-    // whether to enforce acceptance of packets only from sysid_my_gcs
-    AP_Int8 sysid_enforce;
     
 #if ADVANCED_FAILSAFE == ENABLED
     // advanced failsafe library
@@ -604,9 +561,6 @@ public:
 #if MODE_ACRO_ENABLED == ENABLED
     AP_Float acro_thr_mid;
 #endif
-
-    // frame class
-    AP_Int8 frame_class;
 
     // RC input channels
     RC_Channels_Soleon rc_channels;
@@ -632,10 +586,6 @@ public:
 #endif
 
     // Additional pilot velocity items
-    AP_Int16    pilot_speed_dn;
-
-    // Land alt final stage
-    AP_Int16 land_alt_low;
 
 #if TOY_MODE_ENABLED == ENABLED
     ToyMode toy_mode;
@@ -665,8 +615,6 @@ public:
     AP_Scripting scripting;
 #endif // AP_SCRIPTING_ENABLED
 
-    AP_Float tuning_min;
-    AP_Float tuning_max;
 
 #if AC_OAPATHPLANNER_ENABLED == ENABLED
     // object avoidance path planning
@@ -677,12 +625,6 @@ public:
     // we need a pointer to the mode for the G2 table
     void *mode_systemid_ptr;
 #endif
-
-    // vibration failsafe enable/disable
-    AP_Int8 fs_vibe_enabled;
-
-    // Failsafe options bitmask #36
-    AP_Int32 fs_options;
 
 #if MODE_AUTOROTATE_ENABLED == ENABLED
     // Autonmous autorotation
@@ -715,13 +657,10 @@ public:
     AP_Int32 guided_options;
 #endif
 
-    AP_Float fs_gcs_timeout;
 
 #if MODE_RTL_ENABLED == ENABLED
     AP_Int32 rtl_options;
 #endif
-
-    AP_Int32 flight_options;
 
 #if RANGEFINDER_ENABLED == ENABLED
     AP_Float rangefinder_filt;
@@ -731,17 +670,10 @@ public:
     AP_Float guided_timeout;
 #endif
 
-    AP_Int8                 surftrak_mode;
-    AP_Int8                 failsafe_dr_enable;
-    AP_Int16                failsafe_dr_timeout;
-    AP_Float                surftrak_tc;
 
     // ramp time of throttle during take-off
-    AP_Float takeoff_throttle_slew_time;
-    AP_Float takeoff_throttle_max;
 #if HAL_WITH_ESC_TELEM && FRAME_CONFIG != HELI_FRAME
     AP_Int16 takeoff_rpm_min;
-    AP_Int16 takeoff_rpm_max;
 #endif
 
 #if WEATHERVANE_ENABLED == ENABLED
@@ -749,10 +681,6 @@ public:
 #endif
 
     // payload place parameters
-    AP_Float pldp_thrust_placed_fraction;
-    AP_Float pldp_range_finder_minimum_m;
-    AP_Float pldp_delay_s;
-    AP_Float pldp_descent_speed_ms;
 };
 
 extern const AP_Param::Info        var_info[];

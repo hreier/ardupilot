@@ -45,6 +45,8 @@ protected:
 
     void handle_landing_target(const mavlink_landing_target_t &packet, uint32_t timestamp_ms) override;
     void handle_copter_hud_msg(const mavlink_message_t &msg, bool log_hud);
+    void handle_copter_gps_msg(const mavlink_message_t &msg, bool log_gps);
+    void handle_copter_system_time_msg(const mavlink_message_t &msg);
 
 
     bool set_home_to_current_location(bool lock) override WARN_IF_UNUSED;
@@ -84,8 +86,6 @@ private:
     float vfr_hud_alt() const override;
 
     void send_pid_tuning() override;
-
-    void send_winch_status() const override;
 
     void send_wind() const;
     void send_so_status(void);

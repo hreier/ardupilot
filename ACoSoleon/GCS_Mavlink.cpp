@@ -227,7 +227,7 @@ float GCS_MAVLINK_Soleon::vfr_hud_airspeed() const
         // us an airspeed estimate
         return airspeed_vec_bf.length();
     }
-    return AP::gps().ground_speed();
+    return 0.0f;
 }
 
 int16_t GCS_MAVLINK_Soleon::vfr_hud_throttle() const
@@ -249,11 +249,6 @@ void GCS_MAVLINK_Soleon::send_pid_tuning()
 }
 
 // send winch status message
-void GCS_MAVLINK_Soleon::send_winch_status() const
-{
- ;
-}
-
 uint8_t GCS_MAVLINK_Soleon::sysid_my_gcs() const
 {
     return soleon.g.sysid_my_gcs;
@@ -481,7 +476,9 @@ static const ap_message STREAM_EXTRA3_msgs[] = {
     MSG_TERRAIN,
 #endif
     MSG_BATTERY_STATUS,
+#if HAL_MOUNT_ENABLED
     MSG_GIMBAL_DEVICE_ATTITUDE_STATUS,
+#endif
     MSG_OPTICAL_FLOW,
     MSG_MAG_CAL_REPORT,
     MSG_MAG_CAL_PROGRESS,
@@ -491,8 +488,9 @@ static const ap_message STREAM_EXTRA3_msgs[] = {
     MSG_RPM,
 #endif
     MSG_ESC_TELEMETRY,
+#if HAL_GENERATOR_ENABLED
     MSG_GENERATOR_STATUS,
-    MSG_WINCH_STATUS,
+#endif
 #if HAL_EFI_ENABLED
     MSG_EFI_STATUS,
 #endif
@@ -832,6 +830,22 @@ void GCS_MAVLINK_Soleon::handle_message(const mavlink_message_t &msg)
         break;
     }
 
+    case MAVLINK_MSG_ID_GPS_RAW_INT:        // MAV ID: 24
+    {
+        if (msg.sysid == COPTER_ID)   handle_copter_gps_msg(msg, soleon.should_log(MASK_SO_LOG_GPS));  //-- Read Copter GNSS data
+        break;
+    }
+
+    case MAVLINK_MSG_ID_SYSTEM_TIME:        // MAV ID: 2
+    {
+        if (msg.sysid == COPTER_ID) {
+            handle_copter_system_time_msg(msg);     //-- GNSS based UTC time from Copter
+        } else {
+            GCS_MAVLINK::handle_message(msg);       //-- e.g. Mission Planner (lower priority RTC source)
+        }
+        break;
+    }
+
     case MAVLINK_MSG_ID_RADIO:
     case MAVLINK_MSG_ID_RADIO_STATUS:       // MAV ID: 109
     {
@@ -841,9 +855,6 @@ void GCS_MAVLINK_Soleon::handle_message(const mavlink_message_t &msg)
 
     case MAVLINK_MSG_ID_TERRAIN_DATA:
     case MAVLINK_MSG_ID_TERRAIN_CHECK:
-#if AP_TERRAIN_AVAILABLE
-        soleon.terrain.handle_data(chan, msg);
-#endif
         break;
 
 #if TOY_MODE_ENABLED == ENABLED
@@ -931,9 +942,6 @@ uint64_t GCS_MAVLINK_Soleon::capabilities() const
             MAV_PROTOCOL_CAPABILITY_SET_POSITION_TARGET_GLOBAL_INT |
             MAV_PROTOCOL_CAPABILITY_FLIGHT_TERMINATION |
             MAV_PROTOCOL_CAPABILITY_SET_ATTITUDE_TARGET |
-#if AP_TERRAIN_AVAILABLE
-            (soleon.terrain.enabled() ? MAV_PROTOCOL_CAPABILITY_TERRAIN : 0) |
-#endif
             GCS_MAVLINK::capabilities());
 }
 
@@ -1024,6 +1032,53 @@ void GCS_MAVLINK_Soleon::handle_copter_hud_msg(const mavlink_message_t &msg, boo
     AP::logger().Write("_HUD", "TimeUS,airspeed", "Qf",
                 AP_HAL::micros64(),
                 (double)packet.airspeed
+                );
+}
+
+///--- This processes SYSTEM_TIME from Copter: sets the RTC from the Copter's GNSS based UTC time
+///    (Copter sends time_unix_usec = 0 as long as it has no valid GNSS time; AP_RTC rejects that)
+void GCS_MAVLINK_Soleon::handle_copter_system_time_msg(const mavlink_message_t &msg)
+{
+    mavlink_system_time_t packet;
+
+    mavlink_msg_system_time_decode(&msg, &packet);
+
+    AP::rtc().set_utc_usec(packet.time_unix_usec, AP_RTC::SOURCE_GPS);
+}
+
+///--- This processes GPS_RAW_INT from Copter and logs it as _GPS (incl. UTC date/time from the RTC)
+void GCS_MAVLINK_Soleon::handle_copter_gps_msg(const mavlink_message_t &msg, bool log_gps)
+{
+    if (!log_gps) return;
+
+    mavlink_gps_raw_int_t packet;
+
+    mavlink_msg_gps_raw_int_decode(&msg, &packet);
+
+    //-- UTC date (YYYYMMDD) and time (HHMMSSmmm); 0 as long as the RTC is not set
+    uint32_t utc_date = 0;
+    uint32_t utc_time = 0;
+    uint16_t year, ms;
+    uint8_t month, day, hour, min, sec;
+    if (AP::rtc().get_date_and_time_utc(year, month, day, hour, min, sec, ms)) {
+        utc_date = (uint32_t)year * 10000U + (uint32_t)month * 100U + day;
+        utc_time = (uint32_t)hour * 10000000U + (uint32_t)min * 100000U + (uint32_t)sec * 1000U + ms;
+    }
+
+    AP::logger().Write("_GPS", "TimeUS,Date,UTC,Fix,NSats,Lat,Lng,Alt,HDop,Spd,GCrs,HAcc,VAcc", "QIIBBLLffffff",
+                AP_HAL::micros64(),
+                utc_date,
+                utc_time,
+                packet.fix_type,
+                packet.satellites_visible,
+                packet.lat,
+                packet.lon,
+                (double)(packet.alt * 0.001f),          //-- m (MSL)
+                (double)(packet.eph * 0.01f),           //-- HDOP
+                (double)(packet.vel * 0.01f),           //-- m/s
+                (double)(packet.cog * 0.01f),           //-- deg
+                (double)(packet.h_acc * 0.001f),        //-- m
+                (double)(packet.v_acc * 0.001f)         //-- m
                 );
 }
 

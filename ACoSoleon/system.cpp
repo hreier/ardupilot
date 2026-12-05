@@ -36,17 +36,10 @@ void Soleon::init_ardupilot()
     g2.winch.init();
 #endif
 
-    // initialise notify system
-    notify.init();
     notify_flight_mode();
 
     // initialise battery monitor
     battery.init();
-
-    // Init RSSI
-    rssi.init();
-    
-    barometer.init();
 
     // setup telem slots with serial ports
     gcs().setup_uarts();
@@ -84,13 +77,6 @@ void Soleon::init_ardupilot()
      */
     hal.scheduler->register_timer_failsafe(failsafe_check_static, 1000);
 
-    // Do GPS init
-   // gps.set_log_gps_bit(MASK_LOG_GPS);
-    gps.init(serial_manager);
-
-  //  AP::compass().set_log_bit(MASK_LOG_COMPASS);
-    AP::compass().init();
-
 
 #if AP_OPTICALFLOW_ENABLED
     // initialise optical flow sensor
@@ -120,11 +106,6 @@ void Soleon::init_ardupilot()
 #ifdef USERHOOK_INIT
     USERHOOK_INIT
 #endif
-
-    // read Baro pressure at ground
-    //-----------------------------
-   // barometer.set_log_baro_bit(MASK_LOG_IMU);
-    barometer.calibrate();
 
     // initialise the scale module
     g2.so_scale.init();
@@ -197,15 +178,8 @@ void Soleon::init_ardupilot()
 //******************************************************************************
 void Soleon::startup_INS_ground()
 {
-    // initialise ahrs (may push imu calibration into the mpu6000 if using that device).
-    ahrs.init();
-    ahrs.set_vehicle_class(AP_AHRS::VehicleClass::COPTER);
-
     // Warm up and calibrate gyro offsets
     ins.init(scheduler.get_loop_rate_hz());
-
-    // reset ahrs including gyro bias
-    ahrs.reset();
 }
 
 // position_ok - returns true if the horizontal absolute position is ok and home position is set

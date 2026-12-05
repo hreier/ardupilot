@@ -34,6 +34,7 @@
 
 // Application dependencies
 #include <AP_Logger/AP_Logger.h>            // ArduPilot Mega Flash Memory Library
+#include <AP_BattMonitor/AP_BattMonitor.h>      // Battery monitor library
 #include <AP_Math/AP_Math.h>                // ArduPilot Mega Vector/Matrix math Library
 #include <AP_Motors/AP_Motors.h>            // AP Motors library
 #include <AP_Stats/AP_Stats.h>              // statistics library
@@ -230,10 +231,6 @@ private:
 
     AP_Logger logger;
 
-    // flight modes convenience array
-    AP_Int8 *flight_modes;
-    const uint8_t num_flight_modes = 6;
-
     struct RangeFinderState {
         bool enabled:1;
         bool alt_healthy:1; // true if we can trust the altitude from the rangefinder
@@ -419,7 +416,6 @@ private:
     // Attitude, Position and Waypoint navigation objects
     // To-Do: move inertial nav up or other navigation variables down here
     AC_PosControl *pos_control;
-    AC_WPNav *wp_nav;
     AC_Loiter *loiter_nav;
 
 #if AC_CUSTOMCONTROL_MULTI_ENABLED == ENABLED
@@ -468,10 +464,6 @@ private:
     AP_LandingGear landinggear;
 #endif
 
-    // terrain handling
-#if AP_TERRAIN_AVAILABLE
-    AP_Terrain terrain;
-#endif
 
     // Precision Landing
 #if AC_PRECLAND_ENABLED
@@ -547,21 +539,7 @@ private:
         BRAKE_LAND         = 7
     };
 
-    enum class FailsafeOption {
-        RC_CONTINUE_IF_AUTO             = (1<<0),   // 1
-        GCS_CONTINUE_IF_AUTO            = (1<<1),   // 2
-        RC_CONTINUE_IF_GUIDED           = (1<<2),   // 4
-        CONTINUE_IF_LANDING             = (1<<3),   // 8
-        GCS_CONTINUE_IF_PILOT_CONTROL   = (1<<4),   // 16
-        RELEASE_GRIPPER                 = (1<<5),   // 32
-    };
 
-
-    enum class FlightOptions {
-        DISABLE_THRUST_LOSS_CHECK     = (1<<0),   // 1
-        DISABLE_YAW_IMBALANCE_WARNING = (1<<1),   // 2
-        RELEASE_GRIPPER_ON_THRUST_LOSS = (1<<2),  // 4
-    };
 
     static constexpr int8_t _failsafe_priorities[] = {
                                                       (int8_t)FailsafeAction::TERMINATE,
@@ -599,7 +577,6 @@ private:
     bool get_circle_radius(float &radius_m) override;
     bool set_circle_rate(float rate_dps) override;
 #endif
-    bool set_desired_speed(float speed) override;
 #if MODE_AUTO_ENABLED == ENABLED
     bool nav_scripting_enable(uint8_t mode) override;
     bool nav_script_time(uint16_t &id, uint8_t &cmd, float &arg1, float &arg2, int16_t &arg3, int16_t &arg4) override;
@@ -613,7 +590,7 @@ private:
     bool is_taking_off() const override;
     void rc_loop();
     void throttle_loop();
-    void update_batt_compass(void);
+    void update_battery(void);
     void loop_rate_logging();
     void ten_hz_logging_loop();
     void twentyfive_hz_logging();
@@ -621,28 +598,19 @@ private:
     void one_hz_loop();
     void init_simple_bearing();
     void update_simple_mode(void);
-    void read_AHRS(void);
-    void update_altitude();
     bool get_wp_distance_m(float &distance) const override;
     bool get_wp_bearing_deg(float &bearing) const override;
     bool get_wp_crosstrack_error_m(float &xtrack_error) const override;
     bool get_rate_ef_targets(Vector3f& rate_ef_targets) const override;
 
     // commands.cpp
-    void update_home_from_EKF();
     void set_home_to_current_location_inflight();
     bool set_home_to_current_location(bool lock) WARN_IF_UNUSED;
     bool set_home(const Location& loc, bool lock) WARN_IF_UNUSED;
     bool far_from_EKF_origin(const Location& loc);
 
     // events.cpp
-    bool failsafe_option(FailsafeOption opt) const;
-    void failsafe_radio_on_event();
-    void failsafe_radio_off_event();
     void handle_battery_failsafe(const char* type_str, const int8_t action);
-    void failsafe_gcs_check();
-    void failsafe_gcs_on_event(void);
-    void failsafe_gcs_off_event(void);
     void failsafe_terrain_check();
     void failsafe_terrain_set_status(bool data_ok);
 
@@ -728,12 +696,10 @@ private:
     void init_rc_in();
     void init_rc_out();
     void read_radio();
-    void set_throttle_and_failsafe(uint16_t throttle_pwm);
     void set_throttle_zero_flag(int16_t throttle_control);
     //int16_t get_throttle_mid(void);
 
     // sensors.cpp
-    void read_barometer(void);
     void init_rangefinder(void);
     void read_rangefinder(void);
     bool rangefinder_alt_ok() const;

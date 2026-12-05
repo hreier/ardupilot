@@ -1,15 +1,5 @@
 #include "Soleon.h"
 
-// checks if we should update ahrs/RTL home position from the EKF
-void Soleon::update_home_from_EKF()
-{
-    // exit immediately if home already set
-    if (ahrs.home_is_set()) {
-        return;
-    }
-
-}
-
 // set_home_to_current_location_inflight - set home to current GPS location (horizontally) and EKF origin vertically
 void Soleon::set_home_to_current_location_inflight() {
     // get current location from EKF

@@ -25,13 +25,6 @@ struct PACKED log_Control_Tuning {
 // Write a control tuning packet
 void Soleon::Log_Write_Control_Tuning()
 {
-    // get terrain altitude
-    float terr_alt = 0.0f;
-#if AP_TERRAIN_AVAILABLE
-    if (!terrain.height_above_terrain(terr_alt, true)) {
-        terr_alt = logger.quiet_nan();
-    }
-#endif
 
 }
 
@@ -517,7 +510,6 @@ void Soleon::Log_Write_Vehicle_Startup_Messages()
     // soleon.motors->get_frame_and_type_string(frame_and_type_string, ARRAY_SIZE(frame_and_type_string));
     // logger.Write_MessageF("%s", frame_and_type_string);
     ahrs.Log_Write_Home_And_Origin();
-    gps.Write_AP_Logger_Log_Startup_messages();
 }
 
 void Soleon::log_init(void)
