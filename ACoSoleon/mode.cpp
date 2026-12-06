@@ -283,14 +283,6 @@ Mode *Soleon::mode_from_mode_num(const Mode::Number mode)
     Mode *ret = nullptr;
 
     switch (mode) {
-
-#if MODE_FLOWHOLD_ENABLED == ENABLED
-        case Mode::Number::FLOWHOLD:
-            ret = (Mode *)g2.mode_flowhold_ptr;
-            break;
-#endif
-
-
         default:
             break;
     }
@@ -447,4 +439,3 @@ GCS_Soleon &Mode::gcs()
 {
     return soleon.gcs();
 }
-

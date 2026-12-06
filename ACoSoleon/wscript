@@ -153,4 +153,3 @@ def ap_common_soleon_libraries():
     return libraries
 
 
-
